@@ -1,0 +1,24 @@
+# Build outputs & release packages
+dist/
+*.zip
+*.xpi
+SHA256SUMS.txt
+
+# Dependencies & caches
+node_modules/
+npm-debug.log*
+.npm/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Environment & secrets
+.env
+.env.*
+*.pem
+*.key

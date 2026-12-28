@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="200" viewBox="0 0 800 200" role="img" aria-label="TweakTube monochrome banner">
+  <rect x="0.5" y="0.5" width="799" height="199" rx="14" fill="#090909" stroke="#292929" />
+  <g transform="translate(56, 56)">
+    <rect x="0" y="0" width="88" height="88" rx="20" fill="#141414" stroke="#292929" stroke-width="2" />
+    <polygon points="34,24 34,64 64,44" fill="#F5F5F5" />
+  </g>
+  <text x="172" y="98" fill="#F5F5F5" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', sans-serif" font-size="44" font-weight="600" letter-spacing="-1">
+    TweakTube
+  </text>
+  <text x="174" y="132" fill="#A1A1AA" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', sans-serif" font-size="18" font-weight="400">
+    Cross-browser YouTube UI customisation &amp; cosmetic topbar branding
+  </text>
+</svg>

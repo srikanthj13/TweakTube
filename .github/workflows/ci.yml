@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run JavaScript syntax checks
+        run: |
+          for file in build/build.mjs src/background/*.js src/shared/*.js src/content/*.js src/popup/*.js tests/*.mjs; do
+            node --check "$file"
+          done
+
+      - name: Build Chrome and Firefox distributions
+        run: npm run build
+
+      - name: Run test and distribution validation suite
+        run: npm test

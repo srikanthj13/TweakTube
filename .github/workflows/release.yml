@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout tagged source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify tag matches package.json version
+        run: |
+          PKG_VERSION=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("package.json", "utf8")).version)')
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          if [ "$PKG_VERSION" != "$TAG_VERSION" ]; then
+            echo "Tag version ($TAG_VERSION) does not match package.json ($PKG_VERSION)"
+            exit 1
+          fi
+
+      - name: Run JavaScript syntax checks
+        run: |
+          for file in build/build.mjs src/background/*.js src/shared/*.js src/content/*.js src/popup/*.js tests/*.mjs; do
+            node --check "$file"
+          done
+
+      - name: Build Chrome and Firefox distributions
+        run: npm run build
+
+      - name: Run test and distribution validation suite
+        run: npm test
+
+      - name: Generate and verify SHA-256 checksums
+        working-directory: dist
+        run: |
+          sha256sum tweaktube-chrome-v*.zip tweaktube-firefox-v*.zip > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/tweaktube-chrome-v*.zip
+            dist/tweaktube-firefox-v*.zip
+            dist/SHA256SUMS.txt

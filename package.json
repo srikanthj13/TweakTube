@@ -1,0 +1,12 @@
+{
+  "name": "tweaktube",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An independent, cross-browser YouTube customisation extension combining modular UI controls with optional Premium-style topbar branding.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build/build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

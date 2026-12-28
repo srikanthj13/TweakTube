@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TweakTube</title>
+    <link rel="stylesheet" href="popup.css" />
+    <link rel="icon" type="image/png" href="/icons/icon_128.png" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-title-group">
+        <h1 class="app-title">TweakTube</h1>
+        <p class="app-subtitle">YouTube UI customisation</p>
+      </div>
+      <span class="version-badge">v__VERSION__</span>
+    </header>
+
+    <main class="app-content">
+      <section class="featured-group" aria-label="Branding">
+        <div class="group-label">Branding</div>
+        <div class="setting-row">
+          <label class="setting-label" for="premium-branding">YouTube Premium Logo</label>
+          <label class="switch">
+            <input type="checkbox" id="premium-branding" name="premium-branding" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <p class="setting-note" id="premium-branding-note">
+          Cosmetic topbar wordmark only; does not unlock Premium features.
+        </p>
+      </section>
+
+      <div class="sections-list">
+        <section class="section-card">
+          <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-general">
+            <span>General</span>
+            <span class="section-toggle-meta">
+              <span class="section-count" data-count-for="section-general"></span>
+              <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+          <div class="section-body" id="section-general" hidden>
+            <div class="setting-row">
+              <label class="setting-label" for="scheduled-videos">Hide Scheduled Videos</label>
+              <label class="switch">
+                <input type="checkbox" id="scheduled-videos" name="scheduled-videos" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="live-videos">Hide Livestreams</label>
+              <label class="switch">
+                <input type="checkbox" id="live-videos" name="live-videos" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-previews">Hide Video Previews (on hover)</label>
+              <label class="switch">
+                <input type="checkbox" id="video-previews" name="video-previews" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-thumbnails">Hide Video Thumbnails</label>
+              <label class="switch">
+                <input type="checkbox" id="video-thumbnails" name="video-thumbnails" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-thumbnails-blur">Blur Video Thumbnails</label>
+              <label class="switch">
+                <input type="checkbox" id="video-thumbnails-blur" name="video-thumbnails-blur" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="lowercase-title">Set Video Titles to Lowercase</label>
+              <label class="switch">
+                <input type="checkbox" id="lowercase-title" name="lowercase-title" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-meta-data">Hide Video Views and Posted Time</label>
+              <label class="switch">
+                <input type="checkbox" id="video-meta-data" name="video-meta-data" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-header">
+            <span>Header</span>
+            <span class="section-toggle-meta">
+              <span class="section-count" data-count-for="section-header"></span>
+              <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+          <div class="section-body" id="section-header" hidden>
+            <div class="setting-row">
+              <label class="setting-label" for="logo">Hide YouTube Logo</label>
+              <label class="switch">
+                <input type="checkbox" id="logo" name="logo" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="search-bar">Hide Search Bar</label>
+              <label class="switch">
+                <input type="checkbox" id="search-bar" name="search-bar" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="microphone-search">Hide Microphone Search Icon</label>
+              <label class="switch">
+                <input type="checkbox" id="microphone-search" name="microphone-search" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="create">Hide Create Icon</label>
+              <label class="switch">
+                <input type="checkbox" id="create" name="create" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="studio-button">Add YouTube Studio Icon</label>
+              <label class="switch">
+                <input type="checkbox" id="studio-button" name="studio-button" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="notifications">Hide Notifications Icon</label>
+              <label class="switch">
+                <input type="checkbox" id="notifications" name="notifications" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-search-results">
+            <span>Search Results</span>
+            <span class="section-toggle-meta">
+              <span class="section-count" data-count-for="section-search-results"></span>
+              <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+          <div class="section-body" id="section-search-results" hidden>
+            <div class="setting-row">
+              <label class="setting-label" for="search-history-thumbnails">Hide Search History Thumbnails</label>
+              <label class="switch">
+                <input type="checkbox" id="search-history-thumbnails" name="search-history-thumbnails" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-profile-settings">
+            <span>Profile Settings</span>
+            <span class="section-toggle-meta">
+              <span class="section-count" data-count-for="section-profile-settings"></span>
+              <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+          <div class="section-body" id="section-profile-settings" hidden>
+            <div class="setting-row">
+              <label class="setting-label" for="profile-sign-out">Hide Sign Out Button</label>
+              <label class="switch">
+                <input type="checkbox" id="profile-sign-out" name="profile-sign-out" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-sidebar">
+            <span>Sidebar</span>
+            <span class="section-toggle-meta">
+              <span class="section-count" data-count-for="section-sidebar"></span>
+              <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+          <div class="section-body" id="section-sidebar" hidden>
+            <div class="setting-row">
+              <label class="setting-label" for="sidebar">Hide Sidebar</label>
+              <label class="switch">
+                <input type="checkbox" id="sidebar" name="sidebar" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="home">Hide Home Page Button</label>
+              <label class="switch">
+                <input type="checkbox" id="home" name="home" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="shorts">Hide Shorts Button</label>
+              <label class="switch">
+                <input type="checkbox" id="shorts" name="shorts" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="subscriptions-panel">Hide Subscriptions Panel</label>
+              <label class="switch">
+                <input type="checkbox" id="subscriptions-panel" name="subscriptions-panel" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="subscriptions">Hide Subscriptions Button</label>
+              <label class="switch">
+                <input type="checkbox" id="subscriptions" name="subscriptions" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="subscriptions-panel-new-indicator">Hide Subscribed Channel New Indicator (Blue Dot)</label>
+              <label class="switch">
+                <input type="checkbox" id="subscriptions-panel-new-indicator" name="subscriptions-panel-new-indicator" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="youtube-music">Hide YouTube Music Button (Premium)</label>
+              <label class="switch">
+                <input type="checkbox" id="youtube-music" name="youtube-music" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="you-panel">Hide You Panel</label>
+              <label class="switch">
+                <input type="checkbox" id="you-panel" name="you-panel" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="you">Hide You Button</label>
+              <label class="switch">
+                <input type="checkbox" id="you" name="you" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="your-channel">Hide Your Channel Button</label>
+              <label class="switch">
+                <input type="checkbox" id="your-channel" name="your-channel" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="history">Hide History Button</label>
+              <label class="switch">
+                <input type="checkbox" id="history" name="history" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="playlists">Hide Playlists Button</label>
+              <label class="switch">
+                <input type="checkbox" id="playlists" name="playlists" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="my-videos">Hide Your Videos Button</label>
+              <label class="switch">
+                <input type="checkbox" id="my-videos" name="my-videos" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="courses">Hide Your Courses Button</label>
+              <label class="switch">
+                <input type="checkbox" id="courses" name="courses" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="watch-later">Hide Watch Later Button</label>
+              <label class="switch">
+                <input type="checkbox" id="watch-later" name="watch-later" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="liked-videos">Hide Liked Videos Button</label>
+              <label class="switch">
+                <input type="checkbox" id="liked-videos" name="liked-videos" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="transfers">Hide Downloads Button (Premium)</label>
+              <label class="switch">
+                <input type="checkbox" id="transfers" name="transfers" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="my-clips">Hide Your Clips Button</label>
+              <label class="switch">
+                <input type="checkbox" id="my-clips" name="my-clips" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="you-show-fewer">Hide Show Fewer Button (You Panel)</label>
+              <label class="switch">
+                <input type="checkbox" id="you-show-fewer" name="you-show-fewer" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="you-show-more">Hide Show More Button (You Panel)</label>
+              <label class="switch">
+                <input type="checkbox" id="you-show-more" name="you-show-more" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="explore-panel">Hide Explore Panel</label>
+              <label class="switch">
+                <input type="checkbox" id="explore-panel" name="explore-panel" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="youtube-panel">Hide More from YouTube Panel</label>
+              <label class="switch">
+                <input type="checkbox" id="youtube-panel" name="youtube-panel" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="youtube-settings">Hide YouTube Settings</label>
+              <label class="switch">
+                <input type="checkbox" id="youtube-settings" name="youtube-settings" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="youtube-footer">Hide YouTube Footer</label>
+              <label class="switch">
+                <input type="checkbox" id="youtube-footer" name="youtube-footer" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-home">
+            <span>Home</span>
+            <span class="section-toggle-meta">
+              <span class="section-count" data-count-for="section-home"></span>
+              <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+          <div class="section-body" id="section-home" hidden>
+            <div class="setting-row">
+              <label class="setting-label" for="tabs">Hide Tabs</label>
+              <label class="switch">
+                <input type="checkbox" id="tabs" name="tabs" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="ads">Hide Sponsored Content (Videos and Panels)</label>
+              <label class="switch">
+                <input type="checkbox" id="ads" name="ads" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="all-videos">Hide All Videos</label>
+              <label class="switch">
+                <input type="checkbox" id="all-videos" name="all-videos" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="members-only">Hide Members Only Videos</label>
+              <label class="switch">
+                <input type="checkbox" id="members-only" name="members-only" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="home-shorts">Hide Shorts</label>
+              <label class="switch">
+                <input type="checkbox" id="home-shorts" name="home-shorts" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="home-posts">Hide Posts</label>
+              <label class="switch">
+                <input type="checkbox" id="home-posts" name="home-posts" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="home-news">Hide Breaking News</label>
+              <label class="switch">
+                <input type="checkbox" id="home-news" name="home-news" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="home-trending">Hide Trending</label>
+              <label class="switch">
+                <input type="checkbox" id="home-trending" name="home-trending" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="home-playables">Hide Playables</label>
+              <label class="switch">
+                <input type="checkbox" id="home-playables" name="home-playables" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="home-primetime-movies">Hide Primetime Movies for You</label>
+              <label class="switch">
+                <input type="checkbox" id="home-primetime-movies" name="home-primetime-movies" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="playlist-mix">Hide Mix Playlists</label>
+              <label class="switch">
+                <input type="checkbox" id="playlist-mix" name="playlist-mix" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="podcast-playlist">Hide Podcasts Playlists</label>
+              <label class="switch">
+                <input type="checkbox" id="podcast-playlist" name="podcast-playlist" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="viewed-videos">Hide Already Viewed Videos</label>
+              <label class="switch">
+                <input type="checkbox" id="viewed-videos" name="viewed-videos" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="partially-viewed-videos">Hide Partially Viewed Videos</label>
+              <label class="switch">
+                <input type="checkbox" id="partially-viewed-videos" name="partially-viewed-videos" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-subscriptions">
+            <span>Subscriptions</span>
+            <span class="section-toggle-meta">
+              <span class="section-count" data-count-for="section-subscriptions"></span>
+              <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+          <div class="section-body" id="section-subscriptions" hidden>
+            <div class="setting-row">
+              <label class="setting-label" for="subscriptions-most-relevant">Hide Most Relevant</label>
+              <label class="switch">
+                <input type="checkbox" id="subscriptions-most-relevant" name="subscriptions-most-relevant" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="subscriptions-shorts">Hide Shorts</label>
+              <label class="switch">
+                <input type="checkbox" id="subscriptions-shorts" name="subscriptions-shorts" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-playlists">
+            <span>Playlists</span>
+            <span class="section-toggle-meta">
+              <span class="section-count" data-count-for="section-playlists"></span>
+              <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+          <div class="section-body" id="section-playlists" hidden>
+            <div class="setting-row">
+              <label class="setting-label" for="playlists-watch-later">Hide Watch Later Playlist</label>
+              <label class="switch">
+                <input type="checkbox" id="playlists-watch-later" name="playlists-watch-later" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="playlists-liked-videos">Hide Liked Videos Playlist</label>
+              <label class="switch">
+                <input type="checkbox" id="playlists-liked-videos" name="playlists-liked-videos" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-search">
+            <span>Search</span>
+            <span class="section-toggle-meta">
+              <span class="section-count" data-count-for="section-search"></span>
+              <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+          <div class="section-body" id="section-search" hidden>
+            <div class="setting-row">
+              <label class="setting-label" for="search-shorts">Hide Shorts</label>
+              <label class="switch">
+                <input type="checkbox" id="search-shorts" name="search-shorts" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="search-people-also-searched">Hide 'People Also Search For' Section</label>
+              <label class="switch">
+                <input type="checkbox" id="search-people-also-searched" name="search-people-also-searched" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-trending">
+            <span>Trending</span>
+            <span class="section-toggle-meta">
+              <span class="section-count" data-count-for="section-trending"></span>
+              <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+          <div class="section-body" id="section-trending" hidden>
+            <div class="setting-row">
+              <label class="setting-label" for="trending-shorts">Hide Shorts</label>
+              <label class="switch">
+                <input type="checkbox" id="trending-shorts" name="trending-shorts" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-channel">
+            <span>Channel</span>
+            <span class="section-toggle-meta">
+              <span class="section-count" data-count-for="section-channel"></span>
+              <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+          <div class="section-body" id="section-channel" hidden>
+            <div class="setting-row">
+              <label class="setting-label" for="channel-trailer">Pause Channel Trailer</label>
+              <label class="switch">
+                <input type="checkbox" id="channel-trailer" name="channel-trailer" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-video">
+            <span>Video</span>
+            <span class="section-toggle-meta">
+              <span class="section-count" data-count-for="section-video"></span>
+              <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+          <div class="section-body" id="section-video" hidden>
+            <div class="setting-row">
+              <label class="setting-label" for="video-progress-bar-dot">[Progress Bar] Hide Dot</label>
+              <label class="switch">
+                <input type="checkbox" id="video-progress-bar-dot" name="video-progress-bar-dot" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-settings-playback-speed">[Video Settings] Hide Playback Speed Option</label>
+              <label class="switch">
+                <input type="checkbox" id="video-settings-playback-speed" name="video-settings-playback-speed" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-settings-sleep-timer">[Video Settings] Hide Sleep Timer Option</label>
+              <label class="switch">
+                <input type="checkbox" id="video-settings-sleep-timer" name="video-settings-sleep-timer" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-suggestion-wall">Hide Suggestion Wall (End of Video)</label>
+              <label class="switch">
+                <input type="checkbox" id="video-suggestion-wall" name="video-suggestion-wall" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-title">Hide Title</label>
+              <label class="switch">
+                <input type="checkbox" id="video-title" name="video-title" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-subscribers">Hide Subscribers Count</label>
+              <label class="switch">
+                <input type="checkbox" id="video-subscribers" name="video-subscribers" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-subscribe-button">Hide Subscribe Button</label>
+              <label class="switch">
+                <input type="checkbox" id="video-subscribe-button" name="video-subscribe-button" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-subscribed-button">Hide Subscribed Button</label>
+              <label class="switch">
+                <input type="checkbox" id="video-subscribed-button" name="video-subscribed-button" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-join-button">Hide Join Button</label>
+              <label class="switch">
+                <input type="checkbox" id="video-join-button" name="video-join-button" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-likes-dislikes">Hide Likes/Dislikes Buttons</label>
+              <label class="switch">
+                <input type="checkbox" id="video-likes-dislikes" name="video-likes-dislikes" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-share">Hide Share Video Button</label>
+              <label class="switch">
+                <input type="checkbox" id="video-share" name="video-share" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-download">Hide Download Button</label>
+              <label class="switch">
+                <input type="checkbox" id="video-download" name="video-download" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-thanks">Hide Thanks Button</label>
+              <label class="switch">
+                <input type="checkbox" id="video-thanks" name="video-thanks" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-clip">Hide Clip Button</label>
+              <label class="switch">
+                <input type="checkbox" id="video-clip" name="video-clip" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-save">Hide Save Button</label>
+              <label class="switch">
+                <input type="checkbox" id="video-save" name="video-save" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-collapsed-buttons">Hide Collapsed Actions Button (...)</label>
+              <label class="switch">
+                <input type="checkbox" id="video-collapsed-buttons" name="video-collapsed-buttons" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="stream-show-chat">Hide Show Chat (Live Streams)</label>
+              <label class="switch">
+                <input type="checkbox" id="stream-show-chat" name="stream-show-chat" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-description">Hide Description</label>
+              <label class="switch">
+                <input type="checkbox" id="video-description" name="video-description" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-views">Hide Views Count</label>
+              <label class="switch">
+                <input type="checkbox" id="video-views" name="video-views" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-people-mentioned-description">Hide People Mentioned in Description</label>
+              <label class="switch">
+                <input type="checkbox" id="video-people-mentioned-description" name="video-people-mentioned-description" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-chapters-description">Hide Chapters in Description</label>
+              <label class="switch">
+                <input type="checkbox" id="video-chapters-description" name="video-chapters-description" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-shorts-description">Hide Shorts in Description</label>
+              <label class="switch">
+                <input type="checkbox" id="video-shorts-description" name="video-shorts-description" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-transcription-description">Hide Transcription in Description</label>
+              <label class="switch">
+                <input type="checkbox" id="video-transcription-description" name="video-transcription-description" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-channel-links-description">Hide Channel Links in Description</label>
+              <label class="switch">
+                <input type="checkbox" id="video-channel-links-description" name="video-channel-links-description" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-live-chat-replay">Hide Video Live Chat Replay</label>
+              <label class="switch">
+                <input type="checkbox" id="video-live-chat-replay" name="video-live-chat-replay" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-summary-ai-generated">Hide AI-Generated Video Summary</label>
+              <label class="switch">
+                <input type="checkbox" id="video-summary-ai-generated" name="video-summary-ai-generated" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-categories-games">Hide Categories / Games</label>
+              <label class="switch">
+                <input type="checkbox" id="video-categories-games" name="video-categories-games" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-comments">Hide Comments</label>
+              <label class="switch">
+                <input type="checkbox" id="video-comments" name="video-comments" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-comments-avatars">Hide Comments Avatars</label>
+              <label class="switch">
+                <input type="checkbox" id="video-comments-avatars" name="video-comments-avatars" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-comments-replies">Hide Comments Replies</label>
+              <label class="switch">
+                <input type="checkbox" id="video-comments-replies" name="video-comments-replies" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-ads">Hide Ads Panel</label>
+              <label class="switch">
+                <input type="checkbox" id="video-ads" name="video-ads" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-offer-module">Hide Offer Module</label>
+              <label class="switch">
+                <input type="checkbox" id="video-offer-module" name="video-offer-module" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-tabs">Hide Suggested Videos Tabs</label>
+              <label class="switch">
+                <input type="checkbox" id="video-tabs" name="video-tabs" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-suggested-videos">Hide Suggested Videos</label>
+              <label class="switch">
+                <input type="checkbox" id="video-suggested-videos" name="video-suggested-videos" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-suggested-videos-new-badge">Hide Suggested Videos New Badge</label>
+              <label class="switch">
+                <input type="checkbox" id="video-suggested-videos-new-badge" name="video-suggested-videos-new-badge" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-suggested-shorts">Hide Suggested Videos Shorts</label>
+              <label class="switch">
+                <input type="checkbox" id="video-suggested-shorts" name="video-suggested-shorts" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-extra-video">
+            <span>Extra Video Options</span>
+            <span class="section-toggle-meta">
+              <span class="section-count" data-count-for="section-extra-video"></span>
+              <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+          <div class="section-body" id="section-extra-video" hidden>
+            <div class="setting-row">
+              <label class="setting-label" for="youtube-progress-bar">Remove Video Progress Bar Gradient</label>
+              <label class="switch">
+                <input type="checkbox" id="youtube-progress-bar" name="youtube-progress-bar" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="video-thumbnail">Show Thumbnail Next to Video Player</label>
+              <label class="switch">
+                <input type="checkbox" id="video-thumbnail" name="video-thumbnail" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-downloads">
+            <span>Downloads</span>
+            <span class="section-toggle-meta">
+              <span class="section-count" data-count-for="section-downloads"></span>
+              <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+          <div class="section-body" id="section-downloads" hidden>
+            <div class="setting-row">
+              <label class="setting-label" for="download-badge">Hide Downloaded Badge in Downloads</label>
+              <label class="switch">
+                <input type="checkbox" id="download-badge" name="download-badge" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <p class="status-line" id="status-message" role="status" aria-live="polite"></p>
+      <div class="actions-row">
+        <label class="action-btn" for="import-settings" role="button" tabindex="0">Import</label>
+        <input id="import-settings" type="file" accept=".json" hidden />
+        <button type="button" class="action-btn" id="save-settings">Export</button>
+        <button type="button" class="action-btn" id="reset-settings">Reset</button>
+      </div>
+      <p class="footer-disclaimer">Unofficial extension &middot; Not affiliated with YouTube</p>
+    </footer>
+
+    <script src="../shared/config.js"></script>
+    <script src="../shared/storage.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

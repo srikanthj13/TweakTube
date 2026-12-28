@@ -11,15 +11,16 @@
 **A minimal, powerful YouTube UI customisation extension for Chrome, Firefox and Zen Browser.**
 
 <p>
-  <a href="https://github.com/srikanthj13/TweakTube/releases"><img src="https://img.shields.io/badge/Version-v1.0.0-141414?style=for-the-badge&labelColor=090909" alt="Version v1.0.0" /></a>
+  <a href="https://github.com/srikanthj13/TweakTube/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/Version-v1.0.0-141414?style=for-the-badge&labelColor=090909" alt="Version v1.0.0" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-141414?style=for-the-badge&labelColor=090909" alt="MIT License" /></a>
   <a href="./.github/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/srikanthj13/TweakTube/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=090909&color=292929" alt="CI Status" /></a>
   <img src="https://img.shields.io/badge/Chrome%20%7C%20Firefox-MV3-141414?style=for-the-badge&labelColor=090909" alt="Chrome and Firefox Manifest V3" />
 </p>
 
 <p>
-  <a href="#customise-youtube">Features</a> &nbsp;&middot;&nbsp;
-  <a href="#installation">Installation</a> &nbsp;&middot;&nbsp;
+  <a href="#customise-youtube">Customise</a> &nbsp;&middot;&nbsp;
+  <a href="#premium-branding">Branding</a> &nbsp;&middot;&nbsp;
+  <a href="#installation">Install</a> &nbsp;&middot;&nbsp;
   <a href="#build-from-source">Build</a> &nbsp;&middot;&nbsp;
   <a href="#license">License</a>
 </p>
@@ -28,35 +29,79 @@
 
 <br>
 
-TweakTube gives you clean, toggle-based control over YouTube's interface from a monochrome dark popup, with persistent preferences, JSON import/export, and an optional cosmetic Premium topbar wordmark. TweakTube customises page elements locally and is not a network-level ad blocker—use a dedicated content blocker such as [uBlock Origin](https://ublockorigin.com/) for network ad blocking.
+## TweakTube
+
+TweakTube gives you clean, toggle-based control over YouTube's interface from a compact monochrome dark popup, with persistent preferences, JSON import/export, and an optional cosmetic Premium topbar wordmark. It customises page elements locally rather than blocking network requests—pair it with a dedicated content blocker such as [uBlock Origin](https://ublockorigin.com/) for network ad blocking.
+
+<p align="center">
+  <img src="assets/screenshots/popup-main.png" alt="TweakTube popup default state" width="380" />
+</p>
 
 <br>
 
 ## Customise YouTube
 
-Toggle 100 individual UI visibility rules and cosmetic topbar branding across Chrome and Firefox Manifest V3, with settings persisted locally and synced across open YouTube tabs.
+Toggle 100 modular UI rules across **General** and **Header** controls, with live persistence across open YouTube tabs.
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="assets/screenshots/popup-general.png" alt="TweakTube popup with General settings expanded" width="340" />
+    </td>
+    <td width="50%" align="center">
+      <img src="assets/screenshots/popup-header.png" alt="TweakTube popup with Header settings expanded" width="340" />
+    </td>
+  </tr>
+</table>
 
 <br>
 
 ## Your YouTube, your way
 
-Organise your feed and watch page with independent toggles across **Branding**, **General**, **Header**, **Search Results**, **Profile Settings**, **Sidebar**, **Home**, **Subscriptions**, **Playlists**, **Search**, **Trending**, **Channel**, **Video Player**, **Comments**, **Recommendations**, and **Downloads**—see [the full rule reference](docs/FEATURES.md) for every setting.
+Fine-tune **Search Results**, **Home**, **Sidebar**, **Subscriptions**, **Playlists**, **Video Player**, **Comments**, and **Recommendations**—see the full 101-setting list in [docs/FEATURES.md](docs/FEATURES.md).
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="assets/screenshots/popup-search-results.png" alt="TweakTube popup with Search Results settings expanded" width="340" />
+    </td>
+    <td width="50%" align="center">
+      <img src="assets/screenshots/popup-home.png" alt="TweakTube popup with Home settings expanded" width="340" />
+    </td>
+  </tr>
+</table>
 
 <br>
 
 ## Premium branding
 
-Enable **YouTube Premium Logo** to keep YouTube's original red play icon and replace only the desktop topbar wordmark with a theme-aware Premium wordmark. It toggles cleanly without reloading the page, yields automatically if **Hide YouTube Logo** is turned on, and is purely cosmetic—it does not unlock YouTube Premium subscription benefits.
+**YouTube Premium Logo** keeps YouTube's red play icon and replaces only the desktop topbar wordmark with a theme-aware cosmetic wordmark—no reload needed, automatically overridden by *Hide YouTube Logo*, and without unlocking YouTube Premium benefits.
+
+<p align="center">
+  <img src="assets/screenshots/popup-branding-enabled.png" alt="TweakTube popup with YouTube Premium Logo enabled" width="340" />
+</p>
+
+![YouTube masthead showing TweakTube cosmetic Premium wordmark](assets/screenshots/youtube-premium-logo.png)
+
+<br>
+
+## See it in action
+
+YouTube dark mode with TweakTube's **Premium** wordmark, voice search hidden, the YouTube Studio shortcut added, and the search Shorts shelf hidden.
+
+![Customised YouTube search results page with TweakTube enabled](assets/screenshots/youtube-customised.png)
 
 <br>
 
 ## Installation
 
+Download the [`v1.0.0` release](https://github.com/srikanthj13/TweakTube/releases/tag/v1.0.0) packages and verify them with [`SHA256SUMS.txt`](https://github.com/srikanthj13/TweakTube/releases/download/v1.0.0/SHA256SUMS.txt).
+
 ### Chrome / Chromium
 
-Chrome does not install an arbitrary unsigned ZIP directly through **Load unpacked**; unpacked installation is for local use and testing, while normal public distribution requires the Chrome Web Store.
+Download [`tweaktube-chrome-v1.0.0.zip`](https://github.com/srikanthj13/TweakTube/releases/download/v1.0.0/tweaktube-chrome-v1.0.0.zip). Chrome does not install an unsigned ZIP directly through **Load unpacked**; unpacked mode is for local use and testing, while normal public distribution requires the Chrome Web Store.
 
-1. Download `tweaktube-chrome-v1.0.0.zip` from [Releases](https://github.com/srikanthj13/TweakTube/releases).
+1. Download `tweaktube-chrome-v1.0.0.zip` from [v1.0.0 Releases](https://github.com/srikanthj13/TweakTube/releases/tag/v1.0.0).
 2. Extract it.
 3. Open `chrome://extensions`.
 4. Enable **Developer mode**.
@@ -65,10 +110,10 @@ Chrome does not install an arbitrary unsigned ZIP directly through **Load unpack
 
 ### Firefox
 
-The Firefox package is currently unsigned; temporary installations disappear after restarting the browser, and normal permanent installation requires Mozilla signing (even for unlisted distribution). **Zen Browser** uses the same Firefox build and installation procedure below.
+Download [`tweaktube-firefox-v1.0.0.xpi`](https://github.com/srikanthj13/TweakTube/releases/download/v1.0.0/tweaktube-firefox-v1.0.0.xpi) (**unsigned**). Temporary installations disappear after restarting Firefox, and permanent normal installation requires Mozilla signing (even for unlisted distribution). **Zen Browser** uses this same Firefox build and installation procedure.
 
-1. Download `tweaktube-firefox-v1.0.0.xpi` from [Releases](https://github.com/srikanthj13/TweakTube/releases) (currently unsigned).
-2. For temporary testing, extract it (an `.xpi` is a standard ZIP archive).
+1. Download `tweaktube-firefox-v1.0.0.xpi` from [v1.0.0 Releases](https://github.com/srikanthj13/TweakTube/releases/tag/v1.0.0).
+2. For temporary testing, extract the `.xpi` archive.
 3. Open `about:debugging#/runtime/this-firefox`.
 4. Choose **This Firefox**.
 5. Select **Load Temporary Add-on**.
@@ -78,8 +123,6 @@ The Firefox package is currently unsigned; temporary installations disappear aft
 
 ## Build from source
 
-Requires Node.js (`20+`) and `zip` with zero npm dependencies.
-
 ```sh
 git clone https://github.com/srikanthj13/TweakTube.git
 cd TweakTube
@@ -87,7 +130,7 @@ npm run build
 npm test
 ```
 
-Outputs `tweaktube-chrome-v1.0.0.zip` and `tweaktube-firefox-v1.0.0.xpi` in `dist/` (release tags also publish `SHA256SUMS.txt`).
+Outputs `dist/tweaktube-chrome-v1.0.0.zip` and `dist/tweaktube-firefox-v1.0.0.xpi`.
 
 <br>
 

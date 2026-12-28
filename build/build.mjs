@@ -18,7 +18,10 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(ROOT, "src");
 const DIST = join(ROOT, "dist");
 const PLACEHOLDER = "__VERSION__";
-const TARGETS = ["chrome", "firefox"];
+const TARGETS = [
+  { name: "chrome", ext: "zip" },
+  { name: "firefox", ext: "xpi" },
+];
 
 const SHARED_DIRS = [
   "background",
@@ -52,7 +55,7 @@ function countPlaceholders(text) {
   return text.split(PLACEHOLDER).length - 1;
 }
 
-function buildTarget(target, version) {
+function buildTarget({ name: target, ext }, version) {
   const outDir = join(DIST, target);
   mkdirSync(outDir, { recursive: true });
 
@@ -89,9 +92,9 @@ function buildTarget(target, version) {
     writeFileSync(fullPath, content.replaceAll(PLACEHOLDER, version));
   }
 
-  const zipPath = join(DIST, `tweaktube-${target}-v${version}.zip`);
-  execFileSync("zip", ["-X", "-r", "-q", zipPath, "."], { cwd: outDir });
-  return { outDir, zipPath };
+  const packagePath = join(DIST, `tweaktube-${target}-v${version}.${ext}`);
+  execFileSync("zip", ["-X", "-r", "-q", packagePath, "."], { cwd: outDir });
+  return { outDir, packagePath };
 }
 
 const version = readVersion();
@@ -101,7 +104,7 @@ if (existsSync(DIST)) {
 
 console.log(`Building TweakTube v${version}`);
 for (const target of TARGETS) {
-  const { outDir, zipPath } = buildTarget(target, version);
-  console.log(`  ${target}: ${outDir}`);
-  console.log(`  package: ${zipPath}`);
+  const { outDir, packagePath } = buildTarget(target, version);
+  console.log(`  ${target.name}: ${outDir}`);
+  console.log(`  package: ${packagePath}`);
 }

@@ -332,7 +332,12 @@ test("dist/chrome and dist/firefox builds and manifests are valid", () => {
     assert.equal(configJs.includes("__VERSION__"), false);
     assert.ok(popupHtml.includes(`v${pkg.version}`));
 
-    const zipPath = join(ROOT, "dist", `tweaktube-${target}-v${pkg.version}.zip`);
+    const ext = target === "firefox" ? "xpi" : "zip";
+    const zipPath = join(
+      ROOT,
+      "dist",
+      `tweaktube-${target}-v${pkg.version}.${ext}`,
+    );
     assert.ok(existsSync(zipPath), `missing ${zipPath}`);
     const zipEntries = execFileSync("unzip", ["-Z1", zipPath], {
       encoding: "utf8",

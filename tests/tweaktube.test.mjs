@@ -464,8 +464,8 @@ class FakeDocument {
 test("dist/chrome and dist/firefox builds and manifests are valid", () => {
   const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
   const releaseVersion = pkg.version.replace(/^(\d+\.\d+)\.0$/, "$1");
-  assert.equal(pkg.version, "1.2.1");
-  assert.equal(releaseVersion, "1.2.1");
+  assert.equal(pkg.version, "1.2.2");
+  assert.equal(releaseVersion, "1.2.2");
   for (const target of ["chrome", "firefox"]) {
     const distDir = join(ROOT, "dist", target);
     const manifestPath = join(distDir, "manifest.json");
@@ -477,7 +477,7 @@ test("dist/chrome and dist/firefox builds and manifests are valid", () => {
 
     assert.equal(manifest.manifest_version, 3);
     assert.equal(manifest.name, "TweakTube");
-    assert.equal(manifest.version, "1.2.1");
+    assert.equal(manifest.version, "1.2.2");
     assert.equal(manifest.version, pkg.version);
     assert.deepEqual(manifest.permissions, ["tabs", "activeTab", "storage"]);
 
@@ -492,7 +492,7 @@ test("dist/chrome and dist/firefox builds and manifests are valid", () => {
       assert.ok(manifest.browser_specific_settings.gecko.id);
       assert.equal(
         manifest.browser_specific_settings.gecko.strict_min_version,
-        "162.0.2",
+        "140.0",
       );
       assert.deepEqual(
         manifest.browser_specific_settings.gecko.data_collection_permissions,
@@ -910,7 +910,7 @@ test("TweakTubeController integrates branding precedence, Immersive Search, SPA 
   };
 
   const chromeMock = createChromeStorageMock({
-    tweaktube_version: "1.2.1",
+    tweaktube_version: "1.2.2",
     tweaktube_settings: {
       "premium-branding": true,
       logo: false,

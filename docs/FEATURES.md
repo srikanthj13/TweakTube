@@ -1,4 +1,4 @@
-# TweakTube v1.2.1 — Full Reference
+# TweakTube v1.2.2 — Full Reference
 
 ## Settings Inventory (102 Controls)
 

@@ -2,6 +2,12 @@
 
 All notable changes to TweakTube are documented in this file.
 
+## [1.2.2] - 2026-12-29
+
+### Fixed
+- Lowered Firefox desktop `browser_specific_settings.gecko.strict_min_version` from `162.0.2` to `140.0` to resolve Mozilla Add-ons (AMO) validation errors while preserving `data_collection_permissions: { "required": ["none"] }` and the existing Gecko extension ID.
+- Bumped package and release version to `v1.2.2`.
+
 ## [1.2.1] - 2026-12-29
 
 ### Changed

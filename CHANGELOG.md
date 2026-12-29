@@ -2,6 +2,15 @@
 
 All notable changes to TweakTube are documented in this file.
 
+## [1.2.1] - 2026-12-29
+
+### Changed
+- Updated Firefox desktop `browser_specific_settings.gecko.strict_min_version` to `162.0.2` while preserving `data_collection_permissions: { "required": ["none"] }` and the existing Gecko extension ID.
+- Updated package and release metadata to `v1.2.1`.
+
+### Fixed
+- Fixed browser compatibility issues and minor bug/UI refinements.
+
 ## [1.2] - 2026-12-29
 
 ### Changed

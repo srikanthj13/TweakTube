@@ -34,7 +34,7 @@
 TweakTube gives you clean, toggle-based control over YouTube's interface from a compact monochrome dark popup, with persistent preferences, JSON import/export, and an optional cosmetic Premium topbar wordmark. It customises page elements locally rather than blocking network requests—pair it with a dedicated content blocker such as [uBlock Origin](https://ublockorigin.com/) for network ad blocking.
 
 <p align="center">
-  <img src="assets/screenshots/popup-main.png" alt="TweakTube popup default state" width="380" />
+  <img src="assets/screenshots/popup-main.png" alt="TweakTube v1.2 popup default state" width="380" />
 </p>
 
 <br>
@@ -46,10 +46,10 @@ Toggle 100 modular UI rules across **Across YouTube** and **Top Bar** controls, 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="assets/screenshots/popup-general.png" alt="TweakTube popup with General settings expanded" width="340" />
+      <img src="assets/screenshots/popup-general.png" alt="TweakTube v1.2 popup with Across YouTube settings expanded" width="340" />
     </td>
     <td width="50%" align="center">
-      <img src="assets/screenshots/popup-header.png" alt="TweakTube popup with Header settings expanded" width="340" />
+      <img src="assets/screenshots/popup-header.png" alt="TweakTube v1.2 popup with Top Bar settings expanded" width="340" />
     </td>
   </tr>
 </table>
@@ -58,15 +58,15 @@ Toggle 100 modular UI rules across **Across YouTube** and **Top Bar** controls, 
 
 ## Your YouTube, your way
 
-Fine-tune **Search Results**, **Home**, **Sidebar**, **Subscriptions**, **Playlists**, **Video Player**, **Comments**, and **Recommendations**—see the full 102-setting list in [docs/FEATURES.md](docs/FEATURES.md).
+Fine-tune **Search Dropdown**, **Home Feed**, **Left Menu**, **Subscriptions**, **Playlists**, **Search Results**, **Watch Page**, and **Player Extras**—see the full 102-setting list in [docs/FEATURES.md](docs/FEATURES.md).
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="assets/screenshots/popup-search-results.png" alt="TweakTube popup with Search Results settings expanded" width="340" />
+      <img src="assets/screenshots/popup-search-results.png" alt="TweakTube v1.2 popup with Search Dropdown settings expanded" width="340" />
     </td>
     <td width="50%" align="center">
-      <img src="assets/screenshots/popup-home.png" alt="TweakTube popup with Home settings expanded" width="340" />
+      <img src="assets/screenshots/popup-home.png" alt="TweakTube v1.2 popup with Home Feed settings expanded" width="340" />
     </td>
   </tr>
 </table>
@@ -75,10 +75,10 @@ Fine-tune **Search Results**, **Home**, **Sidebar**, **Subscriptions**, **Playli
 
 ## Premium branding
 
-**YouTube Premium Logo** keeps YouTube's red play icon and replaces only the desktop topbar wordmark with a theme-aware cosmetic wordmark—no reload needed, automatically overridden by *Hide YouTube Logo*, and without unlocking YouTube Premium benefits.
+**Premium-Style Wordmark** keeps YouTube's red play icon and replaces only the desktop top-bar wordmark with a theme-aware cosmetic wordmark—no reload needed, automatically paused by *Blank Brand Corner*, and without unlocking YouTube Premium benefits.
 
 <p align="center">
-  <img src="assets/screenshots/popup-branding-enabled.png" alt="TweakTube popup with YouTube Premium Logo enabled" width="340" />
+  <img src="assets/screenshots/popup-branding-enabled.png" alt="TweakTube v1.2 popup with Premium-Style Wordmark enabled" width="340" />
 </p>
 
 ![YouTube masthead showing TweakTube cosmetic Premium wordmark](assets/screenshots/youtube-premium-logo.png)
@@ -87,15 +87,17 @@ Fine-tune **Search Results**, **Home**, **Sidebar**, **Subscriptions**, **Playli
 
 ## See it in action
 
-YouTube dark mode with TweakTube's **Premium** wordmark, voice search hidden, the YouTube Studio shortcut added, and the search Shorts shelf hidden.
+YouTube dark mode with TweakTube's **Premium** wordmark, voice search hidden, the theme-aware white YouTube Studio shortcut added, and the search Shorts shelf hidden.
 
-![Customised YouTube search results page with TweakTube enabled](assets/screenshots/youtube-customised.png)
+![Customised YouTube search results page with TweakTube v1.2 enabled](assets/screenshots/youtube-customised.png)
 
 <br>
 
 ## Immersive Search
 
 Enable **Immersive Search** under **Top Bar** (off by default) to open YouTube search in a minimal, focused, heavily blurred fullscreen overlay with a conditional magnifying-glass submit icon that appears once text is entered. Existing query text is preserved on normal clicks, clicking YouTube's native clear (`X`) button clears the query before opening empty, pressing `Enter` or clicking the search icon immediately runs the smooth closing animation without reopening while results load, and `Escape`, backdrop clicks, and SPA navigation clean up reliably. Automatically yields while *Hide Search Box* is enabled.
+
+![YouTube with TweakTube v1.2 Immersive Search overlay active](assets/screenshots/youtube-immersive-search.png)
 
 **New in v1.2:** Distinct TweakTube setting labels and one-sentence descriptions across all 102 controls, clearer category names, Firefox AMO `data_collection_permissions` declaration (`none`), and ongoing polish. See [CHANGELOG.md](CHANGELOG.md) for full release notes.
 

@@ -37,11 +37,11 @@
     }
     if (settings[HIDE_LOGO_ID]) {
       noteEl.textContent =
-        "Overridden while Hide YouTube Logo is enabled.";
+        "Paused while Blank Brand Corner is enabled.";
       noteEl.classList.add("is-warning");
     } else {
       noteEl.textContent =
-        "Cosmetic topbar wordmark only; does not unlock Premium features.";
+        "Swaps the top-bar logo for the classic Premium wordmark without unlocking Premium perks.";
       noteEl.classList.remove("is-warning");
     }
   }
@@ -53,7 +53,7 @@
     }
     if (settings[HIDE_SEARCH_BAR_ID]) {
       noteEl.textContent =
-        "Overridden while Hide Search Bar is enabled.";
+        "Paused while Hide Search Box is enabled.";
       noteEl.classList.add("is-warning");
     } else {
       noteEl.textContent =

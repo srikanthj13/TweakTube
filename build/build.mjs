@@ -51,11 +51,15 @@ function readVersion() {
   return pkg.version;
 }
 
+function formatReleaseVersion(version) {
+  return version.replace(/^(\d+\.\d+)\.0$/, "$1");
+}
+
 function countPlaceholders(text) {
   return text.split(PLACEHOLDER).length - 1;
 }
 
-function buildTarget({ name: target, ext }, version) {
+function buildTarget({ name: target, ext }, version, releaseVersion) {
   const outDir = join(DIST, target);
   mkdirSync(outDir, { recursive: true });
 
@@ -89,22 +93,24 @@ function buildTarget({ name: target, ext }, version) {
     if (count < 1) {
       fail(`expected at least one ${PLACEHOLDER} in src/${relPath}`);
     }
-    writeFileSync(fullPath, content.replaceAll(PLACEHOLDER, version));
+    const stampValue = relPath.endsWith(".html") ? releaseVersion : version;
+    writeFileSync(fullPath, content.replaceAll(PLACEHOLDER, stampValue));
   }
 
-  const packagePath = join(DIST, `tweaktube-${target}-v${version}.${ext}`);
+  const packagePath = join(DIST, `tweaktube-${target}-v${releaseVersion}.${ext}`);
   execFileSync("zip", ["-X", "-r", "-q", packagePath, "."], { cwd: outDir });
   return { outDir, packagePath };
 }
 
 const version = readVersion();
+const releaseVersion = formatReleaseVersion(version);
 if (existsSync(DIST)) {
   rmSync(DIST, { recursive: true, force: true });
 }
 
-console.log(`Building TweakTube v${version}`);
+console.log(`Building TweakTube v${releaseVersion} (manifest ${version})`);
 for (const target of TARGETS) {
-  const { outDir, packagePath } = buildTarget(target, version);
+  const { outDir, packagePath } = buildTarget(target, version, releaseVersion);
   console.log(`  ${target.name}: ${outDir}`);
   console.log(`  package: ${packagePath}`);
 }

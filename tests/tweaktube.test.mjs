@@ -463,7 +463,9 @@ class FakeDocument {
 
 test("dist/chrome and dist/firefox builds and manifests are valid", () => {
   const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
-  assert.equal(pkg.version, "1.1.0");
+  const releaseVersion = pkg.version.replace(/^(\d+\.\d+)\.0$/, "$1");
+  assert.equal(pkg.version, "1.2.0");
+  assert.equal(releaseVersion, "1.2");
   for (const target of ["chrome", "firefox"]) {
     const distDir = join(ROOT, "dist", target);
     const manifestPath = join(distDir, "manifest.json");
@@ -475,7 +477,7 @@ test("dist/chrome and dist/firefox builds and manifests are valid", () => {
 
     assert.equal(manifest.manifest_version, 3);
     assert.equal(manifest.name, "TweakTube");
-    assert.equal(manifest.version, "1.1.0");
+    assert.equal(manifest.version, "1.2.0");
     assert.equal(manifest.version, pkg.version);
     assert.deepEqual(manifest.permissions, ["tabs", "activeTab", "storage"]);
 
@@ -491,6 +493,10 @@ test("dist/chrome and dist/firefox builds and manifests are valid", () => {
       assert.equal(
         manifest.browser_specific_settings.gecko.strict_min_version,
         "121.0",
+      );
+      assert.deepEqual(
+        manifest.browser_specific_settings.gecko.data_collection_permissions,
+        { required: ["none"] },
       );
     }
 
@@ -513,13 +519,15 @@ test("dist/chrome and dist/firefox builds and manifests are valid", () => {
     assert.equal(popupHtml.includes("__VERSION__"), false);
     assert.equal(errorHtml.includes("__VERSION__"), false);
     assert.equal(configJs.includes("__VERSION__"), false);
-    assert.ok(popupHtml.includes(`v${pkg.version}`));
+    assert.ok(popupHtml.includes(`v${releaseVersion}`));
+    assert.ok(errorHtml.includes(`v${releaseVersion}`));
+    assert.ok(configJs.includes(`"${pkg.version}"`));
 
     const ext = target === "firefox" ? "xpi" : "zip";
     const zipPath = join(
       ROOT,
       "dist",
-      `tweaktube-${target}-v${pkg.version}.${ext}`,
+      `tweaktube-${target}-v${releaseVersion}.${ext}`,
     );
     assert.ok(existsSync(zipPath), `missing ${zipPath}`);
     const zipEntries = execFileSync("unzip", ["-Z1", zipPath], {
@@ -552,6 +560,10 @@ test("dist/chrome and dist/firefox builds and manifests are valid", () => {
       assert.ok(Array.isArray(zippedManifest.background.scripts));
       assert.equal(zippedManifest.background.service_worker, undefined);
       assert.equal(zippedManifest.browser_specific_settings.gecko.id, "tweaktube@tweaktube.app");
+      assert.deepEqual(
+        zippedManifest.browser_specific_settings.gecko.data_collection_permissions,
+        { required: ["none"] },
+      );
     }
   }
 });
@@ -593,6 +605,29 @@ test("all 100 UI rules, branding, and Immersive Search match popup.html with uni
   assert.ok(checkboxIds.includes("immersive-search"));
   assert.deepEqual(new Set(checkboxIds), new Set(config.ALL_SETTING_IDS));
   assert.deepEqual(new Set(labelFors), new Set(config.ALL_SETTING_IDS));
+
+  // Every setting has a non-empty, unique description linked via aria-describedby
+  const describedInputs = [
+    ...popupHtml.matchAll(
+      /<input\s+type="checkbox"\s+id="([^"]+)"\s+name="([^"]+)"\s+aria-describedby="([^"]+)"/g,
+    ),
+  ];
+  assert.equal(describedInputs.length, 102);
+  const descMap = new Map(
+    [
+      ...popupHtml.matchAll(
+        /<p\s+class="setting-description"\s+id="([^"]+)">\s*([\s\S]*?)\s*<\/p>/g,
+      ),
+    ].map((m) => [m[1], m[2].replace(/\s+/g, " ").trim()]),
+  );
+  const seenDescs = new Set();
+  for (const [, id, name, descId] of describedInputs) {
+    assert.equal(id, name);
+    const desc = descMap.get(descId);
+    assert.ok(desc && desc.length > 0, `missing description for ${id}`);
+    assert.equal(seenDescs.has(desc), false, `duplicate description for ${id}`);
+    seenDescs.add(desc);
+  }
 
   // Immersive Search toggle resides in the Header category with the required description
   const headerSectionMatch = popupHtml.match(
@@ -875,7 +910,7 @@ test("TweakTubeController integrates branding precedence, Immersive Search, SPA 
   };
 
   const chromeMock = createChromeStorageMock({
-    tweaktube_version: "1.1.0",
+    tweaktube_version: "1.2.0",
     tweaktube_settings: {
       "premium-branding": true,
       logo: false,

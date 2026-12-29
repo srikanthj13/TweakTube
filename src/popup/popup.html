@@ -17,24 +17,26 @@
     </header>
 
     <main class="app-content">
-      <section class="featured-group" aria-label="Branding">
-        <div class="group-label">Branding</div>
+      <section class="featured-group" aria-label="Signature Look">
+        <div class="group-label">Signature Look</div>
         <div class="setting-row">
-          <label class="setting-label" for="premium-branding">YouTube Premium Logo</label>
+          <div class="setting-text">
+            <label class="setting-label" for="premium-branding">Premium-Style Wordmark</label>
+            <p class="setting-description" id="premium-branding-note">
+              Swaps the top-bar logo for the classic Premium wordmark without unlocking Premium perks.
+            </p>
+          </div>
           <label class="switch">
-            <input type="checkbox" id="premium-branding" name="premium-branding" />
+            <input type="checkbox" id="premium-branding" name="premium-branding" aria-describedby="premium-branding-note" />
             <span class="slider"></span>
           </label>
         </div>
-        <p class="setting-note" id="premium-branding-note">
-          Cosmetic topbar wordmark only; does not unlock Premium features.
-        </p>
       </section>
 
       <div class="sections-list">
         <section class="section-card">
           <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-general">
-            <span>General</span>
+            <span>Across YouTube</span>
             <span class="section-toggle-meta">
               <span class="section-count" data-count-for="section-general"></span>
               <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -44,51 +46,86 @@
           </button>
           <div class="section-body" id="section-general" hidden>
             <div class="setting-row">
-              <label class="setting-label" for="scheduled-videos">Hide Scheduled Videos</label>
+              <div class="setting-text">
+                <label class="setting-label" for="scheduled-videos">Skip Upcoming Streams</label>
+                <p class="setting-description" id="scheduled-videos-desc">
+                  Clears scheduled premieres and waiting-room cards out of your feeds.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="scheduled-videos" name="scheduled-videos" />
+                <input type="checkbox" id="scheduled-videos" name="scheduled-videos" aria-describedby="scheduled-videos-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="live-videos">Hide Livestreams</label>
+              <div class="setting-text">
+                <label class="setting-label" for="live-videos">Quiet Live Cards</label>
+                <p class="setting-description" id="live-videos-desc">
+                  Tucks away video cards currently broadcasting live so you only see finished uploads.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="live-videos" name="live-videos" />
+                <input type="checkbox" id="live-videos" name="live-videos" aria-describedby="live-videos-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-previews">Hide Video Previews (on hover)</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-previews">Still Thumbnails</label>
+                <p class="setting-description" id="video-previews-desc">
+                  Stops video previews from auto-playing when your cursor rests on a thumbnail.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-previews" name="video-previews" />
+                <input type="checkbox" id="video-previews" name="video-previews" aria-describedby="video-previews-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-thumbnails">Hide Video Thumbnails</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-thumbnails">Text-Only Feeds</label>
+                <p class="setting-description" id="video-thumbnails-desc">
+                  Hides video and playlist thumbnail images for a calmer, distraction-free browse.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-thumbnails" name="video-thumbnails" />
+                <input type="checkbox" id="video-thumbnails" name="video-thumbnails" aria-describedby="video-thumbnails-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-thumbnails-blur">Blur Video Thumbnails</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-thumbnails-blur">Soft-Focus Thumbnails</label>
+                <p class="setting-description" id="video-thumbnails-blur-desc">
+                  Blurs thumbnail artwork across feeds to dial down clickbait without losing the layout.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-thumbnails-blur" name="video-thumbnails-blur" />
+                <input type="checkbox" id="video-thumbnails-blur" name="video-thumbnails-blur" aria-describedby="video-thumbnails-blur-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="lowercase-title">Set Video Titles to Lowercase</label>
+              <div class="setting-text">
+                <label class="setting-label" for="lowercase-title">Calm Case Titles</label>
+                <p class="setting-description" id="lowercase-title-desc">
+                  Converts video titles to lowercase so ALL-CAPS shouting stops competing for attention.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="lowercase-title" name="lowercase-title" />
+                <input type="checkbox" id="lowercase-title" name="lowercase-title" aria-describedby="lowercase-title-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-meta-data">Hide Video Views and Posted Time</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-meta-data">Hide Stats Row</label>
+                <p class="setting-description" id="video-meta-data-desc">
+                  Drops the view count and upload age line beneath video titles.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-meta-data" name="video-meta-data" />
+                <input type="checkbox" id="video-meta-data" name="video-meta-data" aria-describedby="video-meta-data-desc" />
                 <span class="slider"></span>
               </label>
             </div>
@@ -97,7 +134,7 @@
 
         <section class="section-card">
           <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-header">
-            <span>Header</span>
+            <span>Top Bar</span>
             <span class="section-toggle-meta">
               <span class="section-count" data-count-for="section-header"></span>
               <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -107,16 +144,26 @@
           </button>
           <div class="section-body" id="section-header" hidden>
             <div class="setting-row">
-              <label class="setting-label" for="logo">Hide YouTube Logo</label>
+              <div class="setting-text">
+                <label class="setting-label" for="logo">Blank Brand Corner</label>
+                <p class="setting-description" id="logo-desc">
+                  Removes the YouTube logo from the upper-left corner of the top bar.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="logo" name="logo" />
+                <input type="checkbox" id="logo" name="logo" aria-describedby="logo-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="search-bar">Hide Search Bar</label>
+              <div class="setting-text">
+                <label class="setting-label" for="search-bar">Hide Search Box</label>
+                <p class="setting-description" id="search-bar-desc">
+                  Takes the search field completely out of the top bar.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="search-bar" name="search-bar" />
+                <input type="checkbox" id="search-bar" name="search-bar" aria-describedby="search-bar-desc" />
                 <span class="slider"></span>
               </label>
             </div>
@@ -133,30 +180,50 @@
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="microphone-search">Hide Microphone Search Icon</label>
+              <div class="setting-text">
+                <label class="setting-label" for="microphone-search">Mute the Mic Button</label>
+                <p class="setting-description" id="microphone-search-desc">
+                  Removes the voice-search microphone sitting beside the search box.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="microphone-search" name="microphone-search" />
+                <input type="checkbox" id="microphone-search" name="microphone-search" aria-describedby="microphone-search-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="create">Hide Create Icon</label>
+              <div class="setting-text">
+                <label class="setting-label" for="create">Hide Upload Button</label>
+                <p class="setting-description" id="create-desc">
+                  Clears the Create button from the top-right action strip.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="create" name="create" />
+                <input type="checkbox" id="create" name="create" aria-describedby="create-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="studio-button">Add YouTube Studio Icon</label>
+              <div class="setting-text">
+                <label class="setting-label" for="studio-button">Studio Shortcut</label>
+                <p class="setting-description" id="studio-button-desc">
+                  Drops a theme-aware link to YouTube Studio right into the top bar.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="studio-button" name="studio-button" />
+                <input type="checkbox" id="studio-button" name="studio-button" aria-describedby="studio-button-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="notifications">Hide Notifications Icon</label>
+              <div class="setting-text">
+                <label class="setting-label" for="notifications">Silence the Bell</label>
+                <p class="setting-description" id="notifications-desc">
+                  Hides the notifications bell icon in the top-right corner.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="notifications" name="notifications" />
+                <input type="checkbox" id="notifications" name="notifications" aria-describedby="notifications-desc" />
                 <span class="slider"></span>
               </label>
             </div>
@@ -165,7 +232,7 @@
 
         <section class="section-card">
           <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-search-results">
-            <span>Search Results</span>
+            <span>Search Dropdown</span>
             <span class="section-toggle-meta">
               <span class="section-count" data-count-for="section-search-results"></span>
               <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -175,9 +242,14 @@
           </button>
           <div class="section-body" id="section-search-results" hidden>
             <div class="setting-row">
-              <label class="setting-label" for="search-history-thumbnails">Hide Search History Thumbnails</label>
+              <div class="setting-text">
+                <label class="setting-label" for="search-history-thumbnails">Plain Search Suggestions</label>
+                <p class="setting-description" id="search-history-thumbnails-desc">
+                  Strips preview thumbnails out of search-box suggestions while keeping the text.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="search-history-thumbnails" name="search-history-thumbnails" />
+                <input type="checkbox" id="search-history-thumbnails" name="search-history-thumbnails" aria-describedby="search-history-thumbnails-desc" />
                 <span class="slider"></span>
               </label>
             </div>
@@ -186,7 +258,7 @@
 
         <section class="section-card">
           <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-profile-settings">
-            <span>Profile Settings</span>
+            <span>Account Menu</span>
             <span class="section-toggle-meta">
               <span class="section-count" data-count-for="section-profile-settings"></span>
               <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -196,9 +268,14 @@
           </button>
           <div class="section-body" id="section-profile-settings" hidden>
             <div class="setting-row">
-              <label class="setting-label" for="profile-sign-out">Hide Sign Out Button</label>
+              <div class="setting-text">
+                <label class="setting-label" for="profile-sign-out">Hide Sign Out</label>
+                <p class="setting-description" id="profile-sign-out-desc">
+                  Tucks the Sign out link out of your profile menu to avoid accidental clicks.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="profile-sign-out" name="profile-sign-out" />
+                <input type="checkbox" id="profile-sign-out" name="profile-sign-out" aria-describedby="profile-sign-out-desc" />
                 <span class="slider"></span>
               </label>
             </div>
@@ -207,7 +284,7 @@
 
         <section class="section-card">
           <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-sidebar">
-            <span>Sidebar</span>
+            <span>Left Menu</span>
             <span class="section-toggle-meta">
               <span class="section-count" data-count-for="section-sidebar"></span>
               <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -217,170 +294,290 @@
           </button>
           <div class="section-body" id="section-sidebar" hidden>
             <div class="setting-row">
-              <label class="setting-label" for="sidebar">Hide Sidebar</label>
+              <div class="setting-text">
+                <label class="setting-label" for="sidebar">Collapse the Whole Rail</label>
+                <p class="setting-description" id="sidebar-desc">
+                  Removes the left navigation drawer, mini rail, and menu toggle button.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="sidebar" name="sidebar" />
+                <input type="checkbox" id="sidebar" name="sidebar" aria-describedby="sidebar-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="home">Hide Home Page Button</label>
+              <div class="setting-text">
+                <label class="setting-label" for="home">Hide Home Link</label>
+                <p class="setting-description" id="home-desc">
+                  Takes the Home shortcut out of the left navigation menu.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="home" name="home" />
+                <input type="checkbox" id="home" name="home" aria-describedby="home-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="shorts">Hide Shorts Button</label>
+              <div class="setting-text">
+                <label class="setting-label" for="shorts">Hide Shorts Link</label>
+                <p class="setting-description" id="shorts-desc">
+                  Removes the Shorts shortcut from both the full and mini sidebars.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="shorts" name="shorts" />
+                <input type="checkbox" id="shorts" name="shorts" aria-describedby="shorts-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="subscriptions-panel">Hide Subscriptions Panel</label>
+              <div class="setting-text">
+                <label class="setting-label" for="subscriptions-panel">Hide Channel Roster</label>
+                <p class="setting-description" id="subscriptions-panel-desc">
+                  Removes the entire Subscriptions list section from the sidebar.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="subscriptions-panel" name="subscriptions-panel" />
+                <input type="checkbox" id="subscriptions-panel" name="subscriptions-panel" aria-describedby="subscriptions-panel-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="subscriptions">Hide Subscriptions Button</label>
+              <div class="setting-text">
+                <label class="setting-label" for="subscriptions">Hide Subscriptions Link</label>
+                <p class="setting-description" id="subscriptions-desc">
+                  Takes the top Subscriptions link out of the left menu.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="subscriptions" name="subscriptions" />
+                <input type="checkbox" id="subscriptions" name="subscriptions" aria-describedby="subscriptions-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="subscriptions-panel-new-indicator">Hide Subscribed Channel New Indicator (Blue Dot)</label>
+              <div class="setting-text">
+                <label class="setting-label" for="subscriptions-panel-new-indicator">Dismiss Blue Dots</label>
+                <p class="setting-description" id="subscriptions-panel-new-indicator-desc">
+                  Clears the blue "new upload" indicator dots beside subscribed channels.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="subscriptions-panel-new-indicator" name="subscriptions-panel-new-indicator" />
+                <input type="checkbox" id="subscriptions-panel-new-indicator" name="subscriptions-panel-new-indicator" aria-describedby="subscriptions-panel-new-indicator-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="youtube-music">Hide YouTube Music Button (Premium)</label>
+              <div class="setting-text">
+                <label class="setting-label" for="youtube-music">Hide Music Shortcut</label>
+                <p class="setting-description" id="youtube-music-desc">
+                  Removes the YouTube Music link (shown on Premium accounts) from the sidebar.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="youtube-music" name="youtube-music" />
+                <input type="checkbox" id="youtube-music" name="youtube-music" aria-describedby="youtube-music-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="you-panel">Hide You Panel</label>
+              <div class="setting-text">
+                <label class="setting-label" for="you-panel">Hide Library Section</label>
+                <p class="setting-description" id="you-panel-desc">
+                  Removes the entire "You" section containing your history and saved lists.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="you-panel" name="you-panel" />
+                <input type="checkbox" id="you-panel" name="you-panel" aria-describedby="you-panel-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="you">Hide You Button</label>
+              <div class="setting-text">
+                <label class="setting-label" for="you">Hide "You" Header</label>
+                <p class="setting-description" id="you-desc">
+                  Drops the "You" link and tidies the divider line above it.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="you" name="you" />
+                <input type="checkbox" id="you" name="you" aria-describedby="you-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="your-channel">Hide Your Channel Button</label>
+              <div class="setting-text">
+                <label class="setting-label" for="your-channel">Hide My Channel</label>
+                <p class="setting-description" id="your-channel-desc">
+                  Removes the link to your own channel from the "You" section.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="your-channel" name="your-channel" />
+                <input type="checkbox" id="your-channel" name="your-channel" aria-describedby="your-channel-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="history">Hide History Button</label>
+              <div class="setting-text">
+                <label class="setting-label" for="history">Hide Watch History</label>
+                <p class="setting-description" id="history-desc">
+                  Removes the History link from the left navigation menu.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="history" name="history" />
+                <input type="checkbox" id="history" name="history" aria-describedby="history-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="playlists">Hide Playlists Button</label>
+              <div class="setting-text">
+                <label class="setting-label" for="playlists">Hide Playlists Link</label>
+                <p class="setting-description" id="playlists-desc">
+                  Removes the Playlists shortcut from the left sidebar.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="playlists" name="playlists" />
+                <input type="checkbox" id="playlists" name="playlists" aria-describedby="playlists-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="my-videos">Hide Your Videos Button</label>
+              <div class="setting-text">
+                <label class="setting-label" for="my-videos">Hide My Uploads</label>
+                <p class="setting-description" id="my-videos-desc">
+                  Removes the shortcut to your channel's Studio videos list.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="my-videos" name="my-videos" />
+                <input type="checkbox" id="my-videos" name="my-videos" aria-describedby="my-videos-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="courses">Hide Your Courses Button</label>
+              <div class="setting-text">
+                <label class="setting-label" for="courses">Hide Courses Link</label>
+                <p class="setting-description" id="courses-desc">
+                  Removes the Your Courses link from the sidebar.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="courses" name="courses" />
+                <input type="checkbox" id="courses" name="courses" aria-describedby="courses-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="watch-later">Hide Watch Later Button</label>
+              <div class="setting-text">
+                <label class="setting-label" for="watch-later">Hide Watch Later</label>
+                <p class="setting-description" id="watch-later-desc">
+                  Removes the Watch Later link from the left menu.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="watch-later" name="watch-later" />
+                <input type="checkbox" id="watch-later" name="watch-later" aria-describedby="watch-later-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="liked-videos">Hide Liked Videos Button</label>
+              <div class="setting-text">
+                <label class="setting-label" for="liked-videos">Hide Liked Videos</label>
+                <p class="setting-description" id="liked-videos-desc">
+                  Removes the Liked Videos shortcut from the sidebar.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="liked-videos" name="liked-videos" />
+                <input type="checkbox" id="liked-videos" name="liked-videos" aria-describedby="liked-videos-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="transfers">Hide Downloads Button (Premium)</label>
+              <div class="setting-text">
+                <label class="setting-label" for="transfers">Hide Downloads Link</label>
+                <p class="setting-description" id="transfers-desc">
+                  Removes the Downloads entry (shown on Premium accounts) from the sidebar.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="transfers" name="transfers" />
+                <input type="checkbox" id="transfers" name="transfers" aria-describedby="transfers-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="my-clips">Hide Your Clips Button</label>
+              <div class="setting-text">
+                <label class="setting-label" for="my-clips">Hide My Clips</label>
+                <p class="setting-description" id="my-clips-desc">
+                  Removes the Your Clips link and cleans up the divider line beneath it.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="my-clips" name="my-clips" />
+                <input type="checkbox" id="my-clips" name="my-clips" aria-describedby="my-clips-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="you-show-fewer">Hide Show Fewer Button (You Panel)</label>
+              <div class="setting-text">
+                <label class="setting-label" for="you-show-fewer">Hide "Show Less"</label>
+                <p class="setting-description" id="you-show-fewer-desc">
+                  Removes the collapse button inside your expanded "You" sidebar section.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="you-show-fewer" name="you-show-fewer" />
+                <input type="checkbox" id="you-show-fewer" name="you-show-fewer" aria-describedby="you-show-fewer-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="you-show-more">Hide Show More Button (You Panel)</label>
+              <div class="setting-text">
+                <label class="setting-label" for="you-show-more">Hide "Show More"</label>
+                <p class="setting-description" id="you-show-more-desc">
+                  Removes the expand button inside your "You" sidebar section.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="you-show-more" name="you-show-more" />
+                <input type="checkbox" id="you-show-more" name="you-show-more" aria-describedby="you-show-more-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="explore-panel">Hide Explore Panel</label>
+              <div class="setting-text">
+                <label class="setting-label" for="explore-panel">Hide Explore Section</label>
+                <p class="setting-description" id="explore-panel-desc">
+                  Removes the Explore category list from the left navigation drawer.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="explore-panel" name="explore-panel" />
+                <input type="checkbox" id="explore-panel" name="explore-panel" aria-describedby="explore-panel-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="youtube-panel">Hide More from YouTube Panel</label>
+              <div class="setting-text">
+                <label class="setting-label" for="youtube-panel">Hide Extra Apps</label>
+                <p class="setting-description" id="youtube-panel-desc">
+                  Removes the "More from YouTube" links section from the sidebar.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="youtube-panel" name="youtube-panel" />
+                <input type="checkbox" id="youtube-panel" name="youtube-panel" aria-describedby="youtube-panel-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="youtube-settings">Hide YouTube Settings</label>
+              <div class="setting-text">
+                <label class="setting-label" for="youtube-settings">Hide Support &amp; Settings</label>
+                <p class="setting-description" id="youtube-settings-desc">
+                  Removes the Settings, History, Help, and Feedback block from the sidebar.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="youtube-settings" name="youtube-settings" />
+                <input type="checkbox" id="youtube-settings" name="youtube-settings" aria-describedby="youtube-settings-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="youtube-footer">Hide YouTube Footer</label>
+              <div class="setting-text">
+                <label class="setting-label" for="youtube-footer">Hide Fine Print</label>
+                <p class="setting-description" id="youtube-footer-desc">
+                  Removes YouTube's legal, about, and copyright links at the bottom of the drawer.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="youtube-footer" name="youtube-footer" />
+                <input type="checkbox" id="youtube-footer" name="youtube-footer" aria-describedby="youtube-footer-desc" />
                 <span class="slider"></span>
               </label>
             </div>
@@ -389,7 +586,7 @@
 
         <section class="section-card">
           <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-home">
-            <span>Home</span>
+            <span>Home Feed</span>
             <span class="section-toggle-meta">
               <span class="section-count" data-count-for="section-home"></span>
               <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -399,100 +596,170 @@
           </button>
           <div class="section-body" id="section-home" hidden>
             <div class="setting-row">
-              <label class="setting-label" for="tabs">Hide Tabs</label>
+              <div class="setting-text">
+                <label class="setting-label" for="tabs">Hide Topic Chips</label>
+                <p class="setting-description" id="tabs-desc">
+                  Clears the horizontal category filter pills across the top of the home feed.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="tabs" name="tabs" />
+                <input type="checkbox" id="tabs" name="tabs" aria-describedby="tabs-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="ads">Hide Sponsored Content (Videos and Panels)</label>
+              <div class="setting-text">
+                <label class="setting-label" for="ads">Hide Promo Cards</label>
+                <p class="setting-description" id="ads-desc">
+                  Removes sponsored video tiles, banner promos, and home ad slots.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="ads" name="ads" />
+                <input type="checkbox" id="ads" name="ads" aria-describedby="ads-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="all-videos">Hide All Videos</label>
+              <div class="setting-text">
+                <label class="setting-label" for="all-videos">Blank Home Canvas</label>
+                <p class="setting-description" id="all-videos-desc">
+                  Hides the entire home video grid when you want zero feed temptation.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="all-videos" name="all-videos" />
+                <input type="checkbox" id="all-videos" name="all-videos" aria-describedby="all-videos-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="members-only">Hide Members Only Videos</label>
+              <div class="setting-text">
+                <label class="setting-label" for="members-only">Skip Members-Only</label>
+                <p class="setting-description" id="members-only-desc">
+                  Removes videos locked behind channel memberships from your home feed.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="members-only" name="members-only" />
+                <input type="checkbox" id="members-only" name="members-only" aria-describedby="members-only-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="home-shorts">Hide Shorts</label>
+              <div class="setting-text">
+                <label class="setting-label" for="home-shorts">Banish Home Shorts</label>
+                <p class="setting-description" id="home-shorts-desc">
+                  Removes the vertical Shorts shelf from the home page.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="home-shorts" name="home-shorts" />
+                <input type="checkbox" id="home-shorts" name="home-shorts" aria-describedby="home-shorts-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="home-posts">Hide Posts</label>
+              <div class="setting-text">
+                <label class="setting-label" for="home-posts">Hide Community Posts</label>
+                <p class="setting-description" id="home-posts-desc">
+                  Clears channel polls, images, and text posts out of the home feed.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="home-posts" name="home-posts" />
+                <input type="checkbox" id="home-posts" name="home-posts" aria-describedby="home-posts-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="home-news">Hide Breaking News</label>
+              <div class="setting-text">
+                <label class="setting-label" for="home-news">Skip News Shelves</label>
+                <p class="setting-description" id="home-news-desc">
+                  Hides breaking news and misc editorial shelves on the home page.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="home-news" name="home-news" />
+                <input type="checkbox" id="home-news" name="home-news" aria-describedby="home-news-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="home-trending">Hide Trending</label>
+              <div class="setting-text">
+                <label class="setting-label" for="home-trending">Hide Trending Shelf</label>
+                <p class="setting-description" id="home-trending-desc">
+                  Removes the collapsible Trending shelf from your home feed.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="home-trending" name="home-trending" />
+                <input type="checkbox" id="home-trending" name="home-trending" aria-describedby="home-trending-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="home-playables">Hide Playables</label>
+              <div class="setting-text">
+                <label class="setting-label" for="home-playables">No Mini-Games</label>
+                <p class="setting-description" id="home-playables-desc">
+                  Hides the Playables games shelf on the home page.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="home-playables" name="home-playables" />
+                <input type="checkbox" id="home-playables" name="home-playables" aria-describedby="home-playables-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="home-primetime-movies">Hide Primetime Movies for You</label>
+              <div class="setting-text">
+                <label class="setting-label" for="home-primetime-movies">Hide Movie Shelf</label>
+                <p class="setting-description" id="home-primetime-movies-desc">
+                  Removes the Primetime Movies promotion shelf from the home feed.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="home-primetime-movies" name="home-primetime-movies" />
+                <input type="checkbox" id="home-primetime-movies" name="home-primetime-movies" aria-describedby="home-primetime-movies-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="playlist-mix">Hide Mix Playlists</label>
+              <div class="setting-text">
+                <label class="setting-label" for="playlist-mix">Skip Auto Mixes</label>
+                <p class="setting-description" id="playlist-mix-desc">
+                  Removes YouTube-generated Mix playlist cards from the home page.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="playlist-mix" name="playlist-mix" />
+                <input type="checkbox" id="playlist-mix" name="playlist-mix" aria-describedby="playlist-mix-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="podcast-playlist">Hide Podcasts Playlists</label>
+              <div class="setting-text">
+                <label class="setting-label" for="podcast-playlist">Hide Podcast Cards</label>
+                <p class="setting-description" id="podcast-playlist-desc">
+                  Removes podcast playlist tiles from your home feed.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="podcast-playlist" name="podcast-playlist" />
+                <input type="checkbox" id="podcast-playlist" name="podcast-playlist" aria-describedby="podcast-playlist-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="viewed-videos">Hide Already Viewed Videos</label>
+              <div class="setting-text">
+                <label class="setting-label" for="viewed-videos">Hide Fully Watched</label>
+                <p class="setting-description" id="viewed-videos-desc">
+                  Clears videos with a completed watch-progress bar off the home page.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="viewed-videos" name="viewed-videos" />
+                <input type="checkbox" id="viewed-videos" name="viewed-videos" aria-describedby="viewed-videos-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="partially-viewed-videos">Hide Partially Viewed Videos</label>
+              <div class="setting-text">
+                <label class="setting-label" for="partially-viewed-videos">Hide Started Videos</label>
+                <p class="setting-description" id="partially-viewed-videos-desc">
+                  Removes videos that already have a watch-progress bar from the home feed.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="partially-viewed-videos" name="partially-viewed-videos" />
+                <input type="checkbox" id="partially-viewed-videos" name="partially-viewed-videos" aria-describedby="partially-viewed-videos-desc" />
                 <span class="slider"></span>
               </label>
             </div>
@@ -511,16 +778,26 @@
           </button>
           <div class="section-body" id="section-subscriptions" hidden>
             <div class="setting-row">
-              <label class="setting-label" for="subscriptions-most-relevant">Hide Most Relevant</label>
+              <div class="setting-text">
+                <label class="setting-label" for="subscriptions-most-relevant">Skip "Most Relevant"</label>
+                <p class="setting-description" id="subscriptions-most-relevant-desc">
+                  Removes extra highlighted shelves in your Subscriptions feed.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="subscriptions-most-relevant" name="subscriptions-most-relevant" />
+                <input type="checkbox" id="subscriptions-most-relevant" name="subscriptions-most-relevant" aria-describedby="subscriptions-most-relevant-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="subscriptions-shorts">Hide Shorts</label>
+              <div class="setting-text">
+                <label class="setting-label" for="subscriptions-shorts">No Subscription Shorts</label>
+                <p class="setting-description" id="subscriptions-shorts-desc">
+                  Hides the Shorts shelf inside your Subscriptions feed.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="subscriptions-shorts" name="subscriptions-shorts" />
+                <input type="checkbox" id="subscriptions-shorts" name="subscriptions-shorts" aria-describedby="subscriptions-shorts-desc" />
                 <span class="slider"></span>
               </label>
             </div>
@@ -539,16 +816,26 @@
           </button>
           <div class="section-body" id="section-playlists" hidden>
             <div class="setting-row">
-              <label class="setting-label" for="playlists-watch-later">Hide Watch Later Playlist</label>
+              <div class="setting-text">
+                <label class="setting-label" for="playlists-watch-later">Tuck Away Watch Later</label>
+                <p class="setting-description" id="playlists-watch-later-desc">
+                  Hides the Watch Later card on the Playlists page.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="playlists-watch-later" name="playlists-watch-later" />
+                <input type="checkbox" id="playlists-watch-later" name="playlists-watch-later" aria-describedby="playlists-watch-later-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="playlists-liked-videos">Hide Liked Videos Playlist</label>
+              <div class="setting-text">
+                <label class="setting-label" for="playlists-liked-videos">Tuck Away Liked Videos</label>
+                <p class="setting-description" id="playlists-liked-videos-desc">
+                  Hides the Liked Videos card on the Playlists page.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="playlists-liked-videos" name="playlists-liked-videos" />
+                <input type="checkbox" id="playlists-liked-videos" name="playlists-liked-videos" aria-describedby="playlists-liked-videos-desc" />
                 <span class="slider"></span>
               </label>
             </div>
@@ -557,7 +844,7 @@
 
         <section class="section-card">
           <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-search">
-            <span>Search</span>
+            <span>Search Results</span>
             <span class="section-toggle-meta">
               <span class="section-count" data-count-for="section-search"></span>
               <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -567,16 +854,26 @@
           </button>
           <div class="section-body" id="section-search" hidden>
             <div class="setting-row">
-              <label class="setting-label" for="search-shorts">Hide Shorts</label>
+              <div class="setting-text">
+                <label class="setting-label" for="search-shorts">Skip Search Shorts</label>
+                <p class="setting-description" id="search-shorts-desc">
+                  Removes Shorts shelves from YouTube search results.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="search-shorts" name="search-shorts" />
+                <input type="checkbox" id="search-shorts" name="search-shorts" aria-describedby="search-shorts-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="search-people-also-searched">Hide 'People Also Search For' Section</label>
+              <div class="setting-text">
+                <label class="setting-label" for="search-people-also-searched">Hide Related Queries</label>
+                <p class="setting-description" id="search-people-also-searched-desc">
+                  Removes the "People also search for" card carousel from results.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="search-people-also-searched" name="search-people-also-searched" />
+                <input type="checkbox" id="search-people-also-searched" name="search-people-also-searched" aria-describedby="search-people-also-searched-desc" />
                 <span class="slider"></span>
               </label>
             </div>
@@ -595,9 +892,14 @@
           </button>
           <div class="section-body" id="section-trending" hidden>
             <div class="setting-row">
-              <label class="setting-label" for="trending-shorts">Hide Shorts</label>
+              <div class="setting-text">
+                <label class="setting-label" for="trending-shorts">Skip Trending Shorts</label>
+                <p class="setting-description" id="trending-shorts-desc">
+                  Removes Shorts entries from the Trending page.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="trending-shorts" name="trending-shorts" />
+                <input type="checkbox" id="trending-shorts" name="trending-shorts" aria-describedby="trending-shorts-desc" />
                 <span class="slider"></span>
               </label>
             </div>
@@ -606,7 +908,7 @@
 
         <section class="section-card">
           <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-channel">
-            <span>Channel</span>
+            <span>Channel Pages</span>
             <span class="section-toggle-meta">
               <span class="section-count" data-count-for="section-channel"></span>
               <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -616,9 +918,14 @@
           </button>
           <div class="section-body" id="section-channel" hidden>
             <div class="setting-row">
-              <label class="setting-label" for="channel-trailer">Pause Channel Trailer</label>
+              <div class="setting-text">
+                <label class="setting-label" for="channel-trailer">Auto-Pause Channel Trailer</label>
+                <p class="setting-description" id="channel-trailer-desc">
+                  Pauses the featured trailer video when you land on a channel page.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="channel-trailer" name="channel-trailer" />
+                <input type="checkbox" id="channel-trailer" name="channel-trailer" aria-describedby="channel-trailer-desc" />
                 <span class="slider"></span>
               </label>
             </div>
@@ -627,7 +934,7 @@
 
         <section class="section-card">
           <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-video">
-            <span>Video</span>
+            <span>Watch Page</span>
             <span class="section-toggle-meta">
               <span class="section-count" data-count-for="section-video"></span>
               <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -637,254 +944,434 @@
           </button>
           <div class="section-body" id="section-video" hidden>
             <div class="setting-row">
-              <label class="setting-label" for="video-progress-bar-dot">[Progress Bar] Hide Dot</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-progress-bar-dot">Hide Scrubber Dot</label>
+                <p class="setting-description" id="video-progress-bar-dot-desc">
+                  Removes the red handle dot on the player progress bar while keeping seeking usable.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-progress-bar-dot" name="video-progress-bar-dot" />
+                <input type="checkbox" id="video-progress-bar-dot" name="video-progress-bar-dot" aria-describedby="video-progress-bar-dot-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-settings-playback-speed">[Video Settings] Hide Playback Speed Option</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-settings-playback-speed">Trim Speed Option</label>
+                <p class="setting-description" id="video-settings-playback-speed-desc">
+                  Removes Playback Speed from the player's gear settings menu.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-settings-playback-speed" name="video-settings-playback-speed" />
+                <input type="checkbox" id="video-settings-playback-speed" name="video-settings-playback-speed" aria-describedby="video-settings-playback-speed-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-settings-sleep-timer">[Video Settings] Hide Sleep Timer Option</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-settings-sleep-timer">Trim Sleep Timer</label>
+                <p class="setting-description" id="video-settings-sleep-timer-desc">
+                  Removes Sleep Timer from the player's gear settings menu.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-settings-sleep-timer" name="video-settings-sleep-timer" />
+                <input type="checkbox" id="video-settings-sleep-timer" name="video-settings-sleep-timer" aria-describedby="video-settings-sleep-timer-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-suggestion-wall">Hide Suggestion Wall (End of Video)</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-suggestion-wall">Clean End Screen</label>
+                <p class="setting-description" id="video-suggestion-wall-desc">
+                  Hides the grid of recommended videos that appears when playback ends.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-suggestion-wall" name="video-suggestion-wall" />
+                <input type="checkbox" id="video-suggestion-wall" name="video-suggestion-wall" aria-describedby="video-suggestion-wall-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-title">Hide Title</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-title">Hide Video Title</label>
+                <p class="setting-description" id="video-title-desc">
+                  Removes the main headline displayed directly below the player.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-title" name="video-title" />
+                <input type="checkbox" id="video-title" name="video-title" aria-describedby="video-title-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-subscribers">Hide Subscribers Count</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-subscribers">Hide Subscriber Count</label>
+                <p class="setting-description" id="video-subscribers-desc">
+                  Keeps the channel's subscriber total out of sight under the video.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-subscribers" name="video-subscribers" />
+                <input type="checkbox" id="video-subscribers" name="video-subscribers" aria-describedby="video-subscribers-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-subscribe-button">Hide Subscribe Button</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-subscribe-button">Hide Subscribe Button</label>
+                <p class="setting-description" id="video-subscribe-button-desc">
+                  Removes the Subscribe button beneath the video player.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-subscribe-button" name="video-subscribe-button" />
+                <input type="checkbox" id="video-subscribe-button" name="video-subscribe-button" aria-describedby="video-subscribe-button-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-subscribed-button">Hide Subscribed Button</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-subscribed-button">Hide Subscribed Bell</label>
+                <p class="setting-description" id="video-subscribed-button-desc">
+                  Removes the notification-preference button shown for channels you follow.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-subscribed-button" name="video-subscribed-button" />
+                <input type="checkbox" id="video-subscribed-button" name="video-subscribed-button" aria-describedby="video-subscribed-button-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-join-button">Hide Join Button</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-join-button">Hide Join Button</label>
+                <p class="setting-description" id="video-join-button-desc">
+                  Removes the channel membership Join button below the video.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-join-button" name="video-join-button" />
+                <input type="checkbox" id="video-join-button" name="video-join-button" aria-describedby="video-join-button-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-likes-dislikes">Hide Likes/Dislikes Buttons</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-likes-dislikes">Hide Like &amp; Dislike</label>
+                <p class="setting-description" id="video-likes-dislikes-desc">
+                  Removes the combined thumbs-up and thumbs-down button bar.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-likes-dislikes" name="video-likes-dislikes" />
+                <input type="checkbox" id="video-likes-dislikes" name="video-likes-dislikes" aria-describedby="video-likes-dislikes-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-share">Hide Share Video Button</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-share">Hide Share Button</label>
+                <p class="setting-description" id="video-share-desc">
+                  Removes the Share button from the action row below the player.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-share" name="video-share" />
+                <input type="checkbox" id="video-share" name="video-share" aria-describedby="video-share-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-download">Hide Download Button</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-download">Hide Download Button</label>
+                <p class="setting-description" id="video-download-desc">
+                  Removes the Download action button beneath the video.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-download" name="video-download" />
+                <input type="checkbox" id="video-download" name="video-download" aria-describedby="video-download-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-thanks">Hide Thanks Button</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-thanks">Hide Thanks Button</label>
+                <p class="setting-description" id="video-thanks-desc">
+                  Removes the Super Thanks tip button from the action bar.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-thanks" name="video-thanks" />
+                <input type="checkbox" id="video-thanks" name="video-thanks" aria-describedby="video-thanks-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-clip">Hide Clip Button</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-clip">Hide Clip Button</label>
+                <p class="setting-description" id="video-clip-desc">
+                  Removes the Clip button used to cut short excerpts from a video.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-clip" name="video-clip" />
+                <input type="checkbox" id="video-clip" name="video-clip" aria-describedby="video-clip-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-save">Hide Save Button</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-save">Hide Save Button</label>
+                <p class="setting-description" id="video-save-desc">
+                  Removes the Save-to-playlist button below the player.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-save" name="video-save" />
+                <input type="checkbox" id="video-save" name="video-save" aria-describedby="video-save-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-collapsed-buttons">Hide Collapsed Actions Button (...)</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-collapsed-buttons">Hide Overflow Menu (&hellip;)</label>
+                <p class="setting-description" id="video-collapsed-buttons-desc">
+                  Removes the three-dot extra actions button beside the player controls.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-collapsed-buttons" name="video-collapsed-buttons" />
+                <input type="checkbox" id="video-collapsed-buttons" name="video-collapsed-buttons" aria-describedby="video-collapsed-buttons-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="stream-show-chat">Hide Show Chat (Live Streams)</label>
+              <div class="setting-text">
+                <label class="setting-label" for="stream-show-chat">Hide Live Chat Toggle</label>
+                <p class="setting-description" id="stream-show-chat-desc">
+                  Removes the Show Chat button beside livestreams.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="stream-show-chat" name="stream-show-chat" />
+                <input type="checkbox" id="stream-show-chat" name="stream-show-chat" aria-describedby="stream-show-chat-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-description">Hide Description</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-description">Hide Description Box</label>
+                <p class="setting-description" id="video-description-desc">
+                  Removes the full description card beneath the video player.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-description" name="video-description" />
+                <input type="checkbox" id="video-description" name="video-description" aria-describedby="video-description-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-views">Hide Views Count</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-views">Hide View Count</label>
+                <p class="setting-description" id="video-views-desc">
+                  Removes the view total and watch-page info counters under the title.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-views" name="video-views" />
+                <input type="checkbox" id="video-views" name="video-views" aria-describedby="video-views-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-people-mentioned-description">Hide People Mentioned in Description</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-people-mentioned-description">Hide Featured People</label>
+                <p class="setting-description" id="video-people-mentioned-description-desc">
+                  Removes the people-mentioned strip inside the expanded description.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-people-mentioned-description" name="video-people-mentioned-description" />
+                <input type="checkbox" id="video-people-mentioned-description" name="video-people-mentioned-description" aria-describedby="video-people-mentioned-description-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-chapters-description">Hide Chapters in Description</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-chapters-description">Hide Description Chapters</label>
+                <p class="setting-description" id="video-chapters-description-desc">
+                  Removes the horizontal chapter cards inside the video description.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-chapters-description" name="video-chapters-description" />
+                <input type="checkbox" id="video-chapters-description" name="video-chapters-description" aria-describedby="video-chapters-description-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-shorts-description">Hide Shorts in Description</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-shorts-description">Hide Description Shorts</label>
+                <p class="setting-description" id="video-shorts-description-desc">
+                  Removes the Shorts carousel tucked inside the expanded description.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-shorts-description" name="video-shorts-description" />
+                <input type="checkbox" id="video-shorts-description" name="video-shorts-description" aria-describedby="video-shorts-description-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-transcription-description">Hide Transcription in Description</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-transcription-description">Hide Transcript Block</label>
+                <p class="setting-description" id="video-transcription-description-desc">
+                  Removes the "Show transcript" section from the video description.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-transcription-description" name="video-transcription-description" />
+                <input type="checkbox" id="video-transcription-description" name="video-transcription-description" aria-describedby="video-transcription-description-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-channel-links-description">Hide Channel Links in Description</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-channel-links-description">Hide Creator Cards</label>
+                <p class="setting-description" id="video-channel-links-description-desc">
+                  Removes the creator info cards and links block inside the description.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-channel-links-description" name="video-channel-links-description" />
+                <input type="checkbox" id="video-channel-links-description" name="video-channel-links-description" aria-describedby="video-channel-links-description-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-live-chat-replay">Hide Video Live Chat Replay</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-live-chat-replay">Hide Chat Replay Teaser</label>
+                <p class="setting-description" id="video-live-chat-replay-desc">
+                  Removes the chat replay preview carousel on past livestreams.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-live-chat-replay" name="video-live-chat-replay" />
+                <input type="checkbox" id="video-live-chat-replay" name="video-live-chat-replay" aria-describedby="video-live-chat-replay-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-summary-ai-generated">Hide AI-Generated Video Summary</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-summary-ai-generated">Skip AI Summary</label>
+                <p class="setting-description" id="video-summary-ai-generated-desc">
+                  Hides YouTube's auto-generated expandable summary box below the player.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-summary-ai-generated" name="video-summary-ai-generated" />
+                <input type="checkbox" id="video-summary-ai-generated" name="video-summary-ai-generated" aria-describedby="video-summary-ai-generated-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-categories-games">Hide Categories / Games</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-categories-games">Hide Game &amp; Category Cards</label>
+                <p class="setting-description" id="video-categories-games-desc">
+                  Removes the game and category promo cards below the description.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-categories-games" name="video-categories-games" />
+                <input type="checkbox" id="video-categories-games" name="video-categories-games" aria-describedby="video-categories-games-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-comments">Hide Comments</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-comments">Peace &amp; Quiet Comments</label>
+                <p class="setting-description" id="video-comments-desc">
+                  Hides the entire comment section underneath the video.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-comments" name="video-comments" />
+                <input type="checkbox" id="video-comments" name="video-comments" aria-describedby="video-comments-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-comments-avatars">Hide Comments Avatars</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-comments-avatars">Hide Comment Avatars</label>
+                <p class="setting-description" id="video-comments-avatars-desc">
+                  Drops profile pictures from comments so only the text remains.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-comments-avatars" name="video-comments-avatars" />
+                <input type="checkbox" id="video-comments-avatars" name="video-comments-avatars" aria-describedby="video-comments-avatars-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-comments-replies">Hide Comments Replies</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-comments-replies">Hide Comment Replies</label>
+                <p class="setting-description" id="video-comments-replies-desc">
+                  Removes threaded replies so you only see top-level comments.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-comments-replies" name="video-comments-replies" />
+                <input type="checkbox" id="video-comments-replies" name="video-comments-replies" aria-describedby="video-comments-replies-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-ads">Hide Ads Panel</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-ads">Hide Watch Ad Slot</label>
+                <p class="setting-description" id="video-ads-desc">
+                  Removes the ad container displayed beside the video player.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-ads" name="video-ads" />
+                <input type="checkbox" id="video-ads" name="video-ads" aria-describedby="video-ads-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-offer-module">Hide Offer Module</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-offer-module">Hide Offer Card</label>
+                <p class="setting-description" id="video-offer-module-desc">
+                  Removes promotional purchase and offer modules on watch pages.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-offer-module" name="video-offer-module" />
+                <input type="checkbox" id="video-offer-module" name="video-offer-module" aria-describedby="video-offer-module-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-tabs">Hide Suggested Videos Tabs</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-tabs">Hide Up-Next Filter Chips</label>
+                <p class="setting-description" id="video-tabs-desc">
+                  Clears the topic filter pills above the recommended videos column.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-tabs" name="video-tabs" />
+                <input type="checkbox" id="video-tabs" name="video-tabs" aria-describedby="video-tabs-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-suggested-videos">Hide Suggested Videos</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-suggested-videos">No Up-Next Rail</label>
+                <p class="setting-description" id="video-suggested-videos-desc">
+                  Hides the entire Up Next recommended videos list on the right.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-suggested-videos" name="video-suggested-videos" />
+                <input type="checkbox" id="video-suggested-videos" name="video-suggested-videos" aria-describedby="video-suggested-videos-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-suggested-videos-new-badge">Hide Suggested Videos New Badge</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-suggested-videos-new-badge">Hide Recommendation Badges</label>
+                <p class="setting-description" id="video-suggested-videos-new-badge-desc">
+                  Removes badge lines like "New" from Up Next video cards.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-suggested-videos-new-badge" name="video-suggested-videos-new-badge" />
+                <input type="checkbox" id="video-suggested-videos-new-badge" name="video-suggested-videos-new-badge" aria-describedby="video-suggested-videos-new-badge-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-suggested-shorts">Hide Suggested Videos Shorts</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-suggested-shorts">Skip Up-Next Shorts</label>
+                <p class="setting-description" id="video-suggested-shorts-desc">
+                  Removes Shorts shelves from the recommended videos column.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-suggested-shorts" name="video-suggested-shorts" />
+                <input type="checkbox" id="video-suggested-shorts" name="video-suggested-shorts" aria-describedby="video-suggested-shorts-desc" />
                 <span class="slider"></span>
               </label>
             </div>
@@ -893,7 +1380,7 @@
 
         <section class="section-card">
           <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-extra-video">
-            <span>Extra Video Options</span>
+            <span>Player Extras</span>
             <span class="section-toggle-meta">
               <span class="section-count" data-count-for="section-extra-video"></span>
               <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -903,16 +1390,26 @@
           </button>
           <div class="section-body" id="section-extra-video" hidden>
             <div class="setting-row">
-              <label class="setting-label" for="youtube-progress-bar">Remove Video Progress Bar Gradient</label>
+              <div class="setting-text">
+                <label class="setting-label" for="youtube-progress-bar">Classic Solid Red Bar</label>
+                <p class="setting-description" id="youtube-progress-bar-desc">
+                  Swaps the pink-to-red gradient progress bar back to solid classic YouTube red.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="youtube-progress-bar" name="youtube-progress-bar" />
+                <input type="checkbox" id="youtube-progress-bar" name="youtube-progress-bar" aria-describedby="youtube-progress-bar-desc" />
                 <span class="slider"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label class="setting-label" for="video-thumbnail">Show Thumbnail Next to Video Player</label>
+              <div class="setting-text">
+                <label class="setting-label" for="video-thumbnail">Peek Full Thumbnail</label>
+                <p class="setting-description" id="video-thumbnail-desc">
+                  Places the current video's thumbnail atop the side rail with a full-res link.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="video-thumbnail" name="video-thumbnail" />
+                <input type="checkbox" id="video-thumbnail" name="video-thumbnail" aria-describedby="video-thumbnail-desc" />
                 <span class="slider"></span>
               </label>
             </div>
@@ -931,9 +1428,14 @@
           </button>
           <div class="section-body" id="section-downloads" hidden>
             <div class="setting-row">
-              <label class="setting-label" for="download-badge">Hide Downloaded Badge in Downloads</label>
+              <div class="setting-text">
+                <label class="setting-label" for="download-badge">Hide "Downloaded" Tag</label>
+                <p class="setting-description" id="download-badge-desc">
+                  Removes the "Downloaded" badge label on your Downloads page.
+                </p>
+              </div>
               <label class="switch">
-                <input type="checkbox" id="download-badge" name="download-badge" />
+                <input type="checkbox" id="download-badge" name="download-badge" aria-describedby="download-badge-desc" />
                 <span class="slider"></span>
               </label>
             </div>

@@ -2,6 +2,22 @@
 
 All notable changes to TweakTube are documented in this file.
 
+## [1.2] - 2026-12-29
+
+### Changed
+- Rewrote user-facing labels across all 102 popup controls with a distinctive, clear, friendly TweakTube vocabulary (internal IDs, storage keys, and selectors unchanged).
+- Added concise, accessible (`aria-describedby`) one-sentence descriptions beneath every single setting in the popup.
+- Refined category names for clarity and consistency (including *Signature Look*, *Across YouTube*, *Top Bar*, *Search Dropdown*, *Account Menu*, *Left Menu*, *Home Feed*, *Search Results*, *Channel Pages*, *Watch Page*, and *Player Extras*).
+- Updated dynamic override notes in the popup to match the refreshed labels (*Blank Brand Corner* and *Hide Search Box*).
+- Slightly increased setting-row vertical padding for clean spacing across description rows in the monochrome dark popup.
+- Updated package and release naming to `v1.2` while keeping valid MV3 manifest version `1.2.0`.
+
+### Added
+- Declared `browser_specific_settings.gecko.data_collection_permissions: { "required": ["none"] }` in the Firefox manifest for Mozilla AMO compliance after auditing the extension codebase.
+
+### Fixed
+- Verified Chrome and Firefox manifests, popup markup consistency, and archive packaging in automated tests.
+
 ## [1.1.0] - 2026-12-29
 
 ### Added

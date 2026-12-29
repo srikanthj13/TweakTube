@@ -11,7 +11,7 @@
 **A minimal, powerful YouTube UI customisation extension for Chrome, Firefox and Zen Browser.**
 
 <p>
-  <a href="https://github.com/srikanthj13/TweakTube/releases/tag/v1.1.0"><img src="https://img.shields.io/badge/Version-v1.1.0-141414?style=for-the-badge&labelColor=090909" alt="Version v1.1.0" /></a>
+  <a href="https://github.com/srikanthj13/TweakTube/releases/tag/v1.2"><img src="https://img.shields.io/badge/Version-v1.2-141414?style=for-the-badge&labelColor=090909" alt="Version v1.2" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-141414?style=for-the-badge&labelColor=090909" alt="MIT License" /></a>
   <a href="./.github/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/srikanthj13/TweakTube/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=090909&color=292929" alt="CI Status" /></a>
   <img src="https://img.shields.io/badge/Chrome%20%7C%20Firefox-MV3-141414?style=for-the-badge&labelColor=090909" alt="Chrome and Firefox Manifest V3" />
@@ -41,7 +41,7 @@ TweakTube gives you clean, toggle-based control over YouTube's interface from a 
 
 ## Customise YouTube
 
-Toggle 100 modular UI rules across **General** and **Header** controls, with live persistence across open YouTube tabs.
+Toggle 100 modular UI rules across **Across YouTube** and **Top Bar** controls, with live persistence across open YouTube tabs.
 
 <table>
   <tr>
@@ -95,21 +95,21 @@ YouTube dark mode with TweakTube's **Premium** wordmark, voice search hidden, th
 
 ## Immersive Search
 
-Enable **Immersive Search** under **Header** (off by default) to open YouTube search in a minimal, focused, heavily blurred fullscreen overlay with a conditional magnifying-glass submit icon that appears once text is entered. Existing query text is preserved on normal clicks, clicking YouTube's native clear (`X`) button clears the query before opening empty, pressing `Enter` or clicking the search icon immediately runs the smooth closing animation without reopening while results load, and `Escape`, backdrop clicks, and SPA navigation clean up reliably. Automatically yields while *Hide Search Bar* is enabled.
+Enable **Immersive Search** under **Top Bar** (off by default) to open YouTube search in a minimal, focused, heavily blurred fullscreen overlay with a conditional magnifying-glass submit icon that appears once text is entered. Existing query text is preserved on normal clicks, clicking YouTube's native clear (`X`) button clears the query before opening empty, pressing `Enter` or clicking the search icon immediately runs the smooth closing animation without reopening while results load, and `Escape`, backdrop clicks, and SPA navigation clean up reliably. Automatically yields while *Hide Search Box* is enabled.
 
-**Also in v1.1.0:** Theme-aware **YouTube Studio** shortcut icon (white in dark theme, black in light theme) with live updates when switching YouTube themes without reloading. See [CHANGELOG.md](CHANGELOG.md) for full release notes.
+**New in v1.2:** Distinct TweakTube setting labels and one-sentence descriptions across all 102 controls, clearer category names, Firefox AMO `data_collection_permissions` declaration (`none`), and ongoing polish. See [CHANGELOG.md](CHANGELOG.md) for full release notes.
 
 <br>
 
 ## Installation
 
-Download the [`v1.1.0` release](https://github.com/srikanthj13/TweakTube/releases/tag/v1.1.0) packages and verify them with [`SHA256SUMS.txt`](https://github.com/srikanthj13/TweakTube/releases/download/v1.1.0/SHA256SUMS.txt).
+Download the [`v1.2` release](https://github.com/srikanthj13/TweakTube/releases/tag/v1.2) packages and verify them with [`SHA256SUMS.txt`](https://github.com/srikanthj13/TweakTube/releases/download/v1.2/SHA256SUMS.txt).
 
 ### Chrome / Chromium
 
-Download [`tweaktube-chrome-v1.1.0.zip`](https://github.com/srikanthj13/TweakTube/releases/download/v1.1.0/tweaktube-chrome-v1.1.0.zip). Chrome does not install an unsigned ZIP directly through **Load unpacked**; unpacked mode is for local use and testing, while normal public distribution requires the Chrome Web Store.
+Download [`tweaktube-chrome-v1.2.zip`](https://github.com/srikanthj13/TweakTube/releases/download/v1.2/tweaktube-chrome-v1.2.zip). Chrome does not install an unsigned ZIP directly through **Load unpacked**; unpacked mode is for local use and testing, while normal public distribution requires the Chrome Web Store.
 
-1. Download `tweaktube-chrome-v1.1.0.zip` from [v1.1.0 Releases](https://github.com/srikanthj13/TweakTube/releases/tag/v1.1.0).
+1. Download `tweaktube-chrome-v1.2.zip` from [v1.2 Releases](https://github.com/srikanthj13/TweakTube/releases/tag/v1.2).
 2. Extract it.
 3. Open `chrome://extensions`.
 4. Enable **Developer mode**.
@@ -118,9 +118,9 @@ Download [`tweaktube-chrome-v1.1.0.zip`](https://github.com/srikanthj13/TweakTub
 
 ### Firefox
 
-Download [`tweaktube-firefox-v1.1.0.xpi`](https://github.com/srikanthj13/TweakTube/releases/download/v1.1.0/tweaktube-firefox-v1.1.0.xpi) (**unsigned**). Temporary installations disappear after restarting Firefox, and permanent normal installation requires Mozilla signing (even for unlisted distribution). **Zen Browser** uses this same Firefox build and installation procedure.
+Download [`tweaktube-firefox-v1.2.xpi`](https://github.com/srikanthj13/TweakTube/releases/download/v1.2/tweaktube-firefox-v1.2.xpi) (**unsigned**). Temporary installations disappear after restarting Firefox, and permanent normal installation requires Mozilla signing (even for unlisted distribution). **Zen Browser** uses this same Firefox build and installation procedure.
 
-1. Download `tweaktube-firefox-v1.1.0.xpi` from [v1.1.0 Releases](https://github.com/srikanthj13/TweakTube/releases/tag/v1.1.0).
+1. Download `tweaktube-firefox-v1.2.xpi` from [v1.2 Releases](https://github.com/srikanthj13/TweakTube/releases/tag/v1.2).
 2. For temporary testing, extract the `.xpi` archive.
 3. Open `about:debugging#/runtime/this-firefox`.
 4. Choose **This Firefox**.
@@ -138,7 +138,7 @@ npm run build
 npm test
 ```
 
-Outputs `dist/tweaktube-chrome-v1.1.0.zip` and `dist/tweaktube-firefox-v1.1.0.xpi`.
+Outputs `dist/tweaktube-chrome-v1.2.zip` and `dist/tweaktube-firefox-v1.2.xpi`.
 
 <br>
 

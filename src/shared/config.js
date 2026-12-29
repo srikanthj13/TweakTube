@@ -14,7 +14,9 @@
   const YT_RED = "#F03";
 
   const PREMIUM_BRANDING_ID = "premium-branding";
+  const IMMERSIVE_SEARCH_ID = "immersive-search";
   const HIDE_LOGO_ID = "logo";
+  const HIDE_SEARCH_BAR_ID = "search-bar";
 
   const PAGE_TYPES = Object.freeze({
     HOME: "home",
@@ -778,6 +780,7 @@
 
   const ALL_SETTING_IDS = Object.freeze([
     PREMIUM_BRANDING_ID,
+    IMMERSIVE_SEARCH_ID,
     ...ELEMENT_RULES.map((rule) => rule.id),
   ]);
 
@@ -853,7 +856,9 @@
   root.config = {
     VERSION,
     PREMIUM_BRANDING_ID,
+    IMMERSIVE_SEARCH_ID,
     HIDE_LOGO_ID,
+    HIDE_SEARCH_BAR_ID,
     PAGE_TYPES,
     STORAGE_KEYS,
     ELEMENT_RULES,

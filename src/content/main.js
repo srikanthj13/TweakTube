@@ -2,13 +2,19 @@
   "use strict";
 
   const root = (globalThis.TweakTube = globalThis.TweakTube || {});
-  const { config, storage, premiumBranding, UICustomizer } = root;
+  const { config, storage, premiumBranding, immersiveSearch, UICustomizer } = root;
 
-  if (!config || !storage || !premiumBranding || !UICustomizer) {
+  if (!config || !storage || !premiumBranding || !immersiveSearch || !UICustomizer) {
     throw new Error("TweakTube modules failed to initialize in order.");
   }
 
-  const { PREMIUM_BRANDING_ID, HIDE_LOGO_ID, STORAGE_KEYS } = config;
+  const {
+    PREMIUM_BRANDING_ID,
+    IMMERSIVE_SEARCH_ID,
+    HIDE_LOGO_ID,
+    HIDE_SEARCH_BAR_ID,
+    STORAGE_KEYS,
+  } = config;
 
   class TweakTubeController {
     constructor() {
@@ -33,6 +39,7 @@
       this.currentSettings = storage.normalizeSettingsMap(settingsMap);
       this.customizer.setSettings(this.currentSettings);
       this.syncBrandingPrecedence();
+      this.syncImmersiveSearchPrecedence();
     }
 
     applySingleSetting(id, checked) {
@@ -47,6 +54,14 @@
         return;
       }
 
+      if (id === IMMERSIVE_SEARCH_ID || id === HIDE_SEARCH_BAR_ID) {
+        if (id === HIDE_SEARCH_BAR_ID) {
+          this.customizer.setRule(HIDE_SEARCH_BAR_ID, normalized);
+        }
+        this.syncImmersiveSearchPrecedence();
+        return;
+      }
+
       this.customizer.setRule(id, normalized);
     }
 
@@ -57,6 +72,15 @@
       const hideLogo = Boolean(this.currentSettings[HIDE_LOGO_ID]);
       const wantPremium = Boolean(this.currentSettings[PREMIUM_BRANDING_ID]);
       premiumBranding.setEnabled(wantPremium && !hideLogo);
+    }
+
+    /**
+     * Hide Search Bar takes deterministic precedence over Immersive Search.
+     */
+    syncImmersiveSearchPrecedence() {
+      const hideSearchBar = Boolean(this.currentSettings[HIDE_SEARCH_BAR_ID]);
+      const wantImmersive = Boolean(this.currentSettings[IMMERSIVE_SEARCH_ID]);
+      immersiveSearch.setEnabled(wantImmersive && !hideSearchBar);
     }
 
     handleMessage(request, _sender, sendResponse) {
@@ -107,6 +131,7 @@
     handleNavigation() {
       this.customizer.applyActiveRules();
       this.syncBrandingPrecedence();
+      this.syncImmersiveSearchPrecedence();
     }
 
     setupListeners() {

@@ -28,12 +28,14 @@
         "*://m.youtube.com/*"
       ],
       "css": [
-        "./styles/premium-branding.css"
+        "./styles/premium-branding.css",
+        "./styles/immersive-search.css"
       ],
       "js": [
         "./shared/config.js",
         "./shared/storage.js",
         "./content/premium-branding.js",
+        "./content/immersive-search.js",
         "./content/ui-customizer.js",
         "./content/main.js"
       ],

@@ -16,6 +16,124 @@
   const VIDEO_THUMBNAIL_WRAPPER_ID = "video-thumbnail-wrapper-tweaktube";
   const VIDEO_THUMBNAIL_IMG_ID = "video-thumbnail-tweaktube";
   const MUTATION_DEBOUNCE_MS = 100;
+  const STUDIO_DARK_COLOR = "#ffffff";
+  const STUDIO_LIGHT_COLOR = "#000000";
+
+  function parseThemeAttribute(el) {
+    if (!el || typeof el.getAttribute !== "function") {
+      return null;
+    }
+    const darkAttr = el.getAttribute("dark");
+    if (darkAttr !== null) {
+      return darkAttr !== "false";
+    }
+    const themeAttr = el.getAttribute("theme") || el.getAttribute("data-theme");
+    if (typeof themeAttr === "string") {
+      const normalized = themeAttr.trim().toLowerCase();
+      if (normalized === "dark") {
+        return true;
+      }
+      if (normalized === "light") {
+        return false;
+      }
+    }
+    return null;
+  }
+
+  function isColorDark(rawColor) {
+    if (!rawColor || typeof rawColor !== "string") {
+      return null;
+    }
+    const match = rawColor.match(
+      /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/i,
+    );
+    if (!match) {
+      return null;
+    }
+    const alpha = match[4] === undefined ? 1 : Number(match[4]);
+    if (Number.isNaN(alpha) || alpha <= 0) {
+      return null;
+    }
+    const r = Number(match[1]);
+    const g = Number(match[2]);
+    const b = Number(match[3]);
+    if ([r, g, b].some(Number.isNaN)) {
+      return null;
+    }
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b < 128;
+  }
+
+  function isYouTubeDarkTheme() {
+    const masthead = document.querySelector("ytd-masthead");
+    const app = document.querySelector("ytd-app");
+    const candidates = [document.documentElement, masthead, app];
+    for (const el of candidates) {
+      const explicit = parseThemeAttribute(el);
+      if (explicit !== null) {
+        return explicit;
+      }
+    }
+
+    if (typeof window !== "undefined" && typeof window.getComputedStyle === "function") {
+      for (const el of [masthead, document.body, document.documentElement]) {
+        if (!el) {
+          continue;
+        }
+        try {
+          const bg = window.getComputedStyle(el).backgroundColor;
+          const dark = isColorDark(bg);
+          if (dark !== null) {
+            return dark;
+          }
+        } catch {
+          // Ignore environments without computed style support.
+        }
+      }
+    }
+
+    return false;
+  }
+
+  function applyStudioButtonColor(anchor, color) {
+    if (!anchor) {
+      return;
+    }
+    if (anchor.style && typeof anchor.style.setProperty === "function") {
+      anchor.style.setProperty("color", color);
+    }
+    const button =
+      typeof anchor.querySelector === "function"
+        ? anchor.querySelector("button")
+        : null;
+    if (button && button.style && typeof button.style.setProperty === "function") {
+      button.style.setProperty("color", color);
+    }
+    const iconDiv =
+      typeof anchor.querySelector === "function"
+        ? anchor.querySelector("span div")
+        : null;
+    if (iconDiv && iconDiv.style && typeof iconDiv.style.setProperty === "function") {
+      iconDiv.style.setProperty("fill", color);
+    }
+    const svg =
+      typeof anchor.querySelector === "function"
+        ? anchor.querySelector("svg")
+        : null;
+    if (svg) {
+      svg.setAttribute("fill", color);
+      if (svg.style && typeof svg.style.setProperty === "function") {
+        svg.style.setProperty("color", color);
+        svg.style.setProperty("fill", color);
+      }
+    }
+    const path =
+      typeof anchor.querySelector === "function"
+        ? anchor.querySelector("path")
+        : null;
+    if (path) {
+      path.setAttribute("fill", color);
+    }
+  }
 
   function debounce(fn, waitMs) {
     let timer = null;
@@ -55,6 +173,8 @@
       this.rules = ELEMENT_RULES.map((rule) => ({ ...rule, checked: false }));
       this.ruleById = new Map(this.rules.map((rule) => [rule.id, rule]));
       this.observer = null;
+      this.themeObserver = null;
+      this.observedThemeTargets = new WeakSet();
       this.waitingForBody = false;
       this.debouncedMutate = debounce(
         () => this.applyActiveRules(),
@@ -282,9 +402,59 @@
       items.prepend(ytImage);
     }
 
+    updateStudioButtonTheme() {
+      const anchor = document.getElementById(STUDIO_BUTTON_ID);
+      if (!anchor) {
+        return;
+      }
+      const color = isYouTubeDarkTheme()
+        ? STUDIO_DARK_COLOR
+        : STUDIO_LIGHT_COLOR;
+      applyStudioButtonColor(anchor, color);
+    }
+
+    syncStudioThemeObserver(show) {
+      if (!show) {
+        if (this.themeObserver) {
+          this.themeObserver.disconnect();
+          this.themeObserver = null;
+        }
+        this.observedThemeTargets = new WeakSet();
+        return;
+      }
+
+      if (typeof MutationObserver !== "function") {
+        return;
+      }
+
+      if (!this.themeObserver) {
+        this.themeObserver = new MutationObserver(() => {
+          this.updateStudioButtonTheme();
+        });
+      }
+
+      const targets = [
+        document.documentElement,
+        document.querySelector("ytd-app"),
+        document.querySelector("ytd-masthead"),
+      ].filter(Boolean);
+
+      for (const target of targets) {
+        if (this.observedThemeTargets.has(target)) {
+          continue;
+        }
+        this.observedThemeTargets.add(target);
+        this.themeObserver.observe(target, {
+          attributes: true,
+          attributeFilter: ["dark", "theme", "data-theme", "style", "class"],
+        });
+      }
+    }
+
     syncStudioButton(show) {
       const existing = document.getElementById(STUDIO_BUTTON_ID);
       if (!show) {
+        this.syncStudioThemeObserver(false);
         if (existing) {
           existing.remove();
         }
@@ -292,27 +462,31 @@
       }
 
       if (existing) {
+        this.updateStudioButtonTheme();
+        this.syncStudioThemeObserver(true);
         return;
       }
 
       const headerButtons = document.querySelector("ytd-masthead div#buttons");
       if (!headerButtons) {
+        this.syncStudioThemeObserver(false);
         return;
       }
+
+      const iconColor = isYouTubeDarkTheme()
+        ? STUDIO_DARK_COLOR
+        : STUDIO_LIGHT_COLOR;
 
       const anchor = document.createElement("a");
       anchor.setAttribute("href", "https://studio.youtube.com/");
       anchor.setAttribute("id", STUDIO_BUTTON_ID);
       anchor.setAttribute("title", "YouTube Studio");
       anchor.setAttribute("aria-label", "YouTube Studio");
-      anchor.setAttribute(
-        "style",
-        "margin-right: 8px; color: var(--yt-spec-text-primary, currentColor);",
-      );
+      anchor.setAttribute("style", `margin-right: 8px; color: ${iconColor};`);
 
       const svgNS = "http://www.w3.org/2000/svg";
       const svg = document.createElementNS(svgNS, "svg");
-      svg.setAttribute("fill", "currentColor");
+      svg.setAttribute("fill", iconColor);
       svg.setAttribute("width", "24");
       svg.setAttribute("height", "24");
       svg.setAttribute("viewBox", "0 0 24 24");
@@ -322,6 +496,7 @@
       );
 
       const path = document.createElementNS(svgNS, "path");
+      path.setAttribute("fill", iconColor);
       path.setAttribute(
         "d",
         "M10 9.35 15 12l-5 2.65ZM12 3a.73.73 0 00-.31.06L4.3 7.28a.79.79 0 00-.3.52v8.4a.79.79 0 00.3.52l7.39 4.22a.83.83 0 00.62 0l7.39-4.22a.79.79 0 00.3-.52V7.8a.79.79 0 00-.3-.52l-7.39-4.22A.73.73 0 0012 3m0-1a1.6 1.6 0 01.8.19l7.4 4.22A1.77 1.77 0 0121 7.8v8.4a1.77 1.77 0 01-.8 1.39l-7.4 4.22a1.78 1.78 0 01-1.6 0l-7.4-4.22A1.77 1.77 0 013 16.2V7.8a1.77 1.77 0 01.8-1.39l7.4-4.22A1.6 1.6 0 0112 2Zm0 4a.42.42 0 00-.17 0l-4.7 2.8a.59.59 0 00-.13.39v5.61a.65.65 0 00.13.37l4.7 2.8A.42.42 0 0012 18a.34.34 0 00.17 0l4.7-2.81a.56.56 0 00.13-.39V9.19a.62.62 0 00-.13-.37L12.17 6A.34.34 0 0012 6m0-1a1.44 1.44 0 01.69.17L17.39 8A1.46 1.46 0 0118 9.19v5.61a1.46 1.46 0 01-.61 1.2l-4.7 2.81A1.44 1.44 0 0112 19a1.44 1.44 0 01-.68-.17L6.62 16A1.47 1.47 0 016 14.8V9.19A1.47 1.47 0 016.62 8l4.7-2.8A1.4 1.4 0 0112 5Z",
@@ -331,7 +506,7 @@
       const div = document.createElement("div");
       div.setAttribute(
         "style",
-        "width: 24px; height: 24px; display: block; fill: currentcolor;",
+        `width: 24px; height: 24px; display: block; fill: ${iconColor};`,
       );
       div.appendChild(svg);
 
@@ -346,7 +521,7 @@
       button.setAttribute("type", "button");
       button.setAttribute(
         "style",
-        "display: inline-block; vertical-align: middle; justify-items: center; color: inherit; outline: none; background: none; margin: 0; border: none; padding: 0; width: 100%; height: 100%; line-height: 0; cursor: pointer;",
+        `display: inline-block; vertical-align: middle; justify-items: center; color: ${iconColor}; outline: none; background: none; margin: 0; border: none; padding: 0; width: 100%; height: 100%; line-height: 0; cursor: pointer;`,
       );
       button.appendChild(span);
 
@@ -362,6 +537,9 @@
       } else {
         headerButtons.appendChild(anchor);
       }
+
+      applyStudioButtonColor(anchor, iconColor);
+      this.syncStudioThemeObserver(true);
     }
 
     updateObserverState() {
@@ -419,6 +597,7 @@
         this.observer.disconnect();
         this.observer = null;
       }
+      this.syncStudioThemeObserver(false);
     }
   }
 

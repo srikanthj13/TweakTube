@@ -6,7 +6,13 @@
     return;
   }
 
-  const { HIDE_LOGO_ID, PREMIUM_BRANDING_ID, isYouTubeUrl } = config;
+  const {
+    HIDE_LOGO_ID,
+    PREMIUM_BRANDING_ID,
+    HIDE_SEARCH_BAR_ID,
+    IMMERSIVE_SEARCH_ID,
+    isYouTubeUrl,
+  } = config;
 
   let statusTimer = null;
 
@@ -40,6 +46,22 @@
     }
   }
 
+  function updateImmersiveSearchNote(settings) {
+    const noteEl = document.getElementById("immersive-search-desc");
+    if (!noteEl) {
+      return;
+    }
+    if (settings[HIDE_SEARCH_BAR_ID]) {
+      noteEl.textContent =
+        "Overridden while Hide Search Bar is enabled.";
+      noteEl.classList.add("is-warning");
+    } else {
+      noteEl.textContent =
+        "Open YouTube search in a focused, blurred fullscreen experience.";
+      noteEl.classList.remove("is-warning");
+    }
+  }
+
   function updateSectionCounts() {
     const countBadges = document.querySelectorAll("[data-count-for]");
     for (const badge of countBadges) {
@@ -68,6 +90,7 @@
       }
     }
     updateBrandingNote(settings);
+    updateImmersiveSearchNote(settings);
     updateSectionCounts();
   }
 
@@ -135,6 +158,9 @@
           const updated = await storage.updateSetting(id, checked);
           if (id === HIDE_LOGO_ID || id === PREMIUM_BRANDING_ID) {
             updateBrandingNote(updated);
+          }
+          if (id === HIDE_SEARCH_BAR_ID || id === IMMERSIVE_SEARCH_ID) {
+            updateImmersiveSearchNote(updated);
           }
           updateSectionCounts();
           await broadcastToYouTubeTabs({

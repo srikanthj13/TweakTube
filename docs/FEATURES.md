@@ -1,6 +1,6 @@
-# TweakTube v1.0.0 — Full Reference
+# TweakTube v1.1.0 — Full Reference
 
-## Settings Inventory (101 Controls)
+## Settings Inventory (102 Controls)
 
 ### Branding (1)
 - `premium-branding`: YouTube Premium Logo (cosmetic topbar wordmark replacement; yields automatically when `logo` is enabled)
@@ -14,9 +14,10 @@
 - `lowercase-title`: Set Video Titles to Lowercase
 - `video-meta-data`: Hide Video Views and Posted Time
 
-### Header (6)
+### Header (7)
 - `logo`: Hide YouTube Logo
 - `search-bar`: Hide Search Bar
+- `immersive-search`: Immersive Search (default: `false`; opens YouTube search in a minimal, blurred fullscreen overlay; yields automatically when `search-bar` is enabled)
 - `microphone-search`: Hide Microphone Search Icon
 - `create`: Hide Create Icon
 - `studio-button`: Add YouTube Studio Icon
@@ -148,5 +149,7 @@ Standard release builds of Mozilla Firefox (and Firefox-based browsers such as Z
 ## Technical Architecture & Known Limitations
 
 - **Storage & Sync:** Preferences persist under `tweaktube_settings` in `chrome.storage.local`, sync across open YouTube tabs via `chrome.storage.onChanged`, and support JSON export (`tweaktube-settings.json`), import, and reset.
+- **Immersive Search:** Disabled by default (`false`) so existing users keep YouTube's standard search interaction unless enabled under **Header → Immersive Search**. When enabled, clicking or focusing YouTube's search input activates a single fixed `backdrop-filter`-blurred overlay with a centered translucent dark input matching the minimal reference layout (with a CSS blur fallback on `ytd-app`/`ytm-app` when `backdrop-filter` is unavailable) and a conditional magnifying-glass submit icon that appears once text is entered. Clicking YouTube's native clear (`X`) button clears the query before opening empty, normal clicks preserve existing search text, and `Enter` or submit-icon clicks close smoothly immediately without reopening during navigation. No overlay DOM, `MutationObserver`, or active `keydown` interception runs while inactive. Respects `prefers-reduced-motion` and cleans up on `Escape`, backdrop click, `yt-navigate-start`/`yt-navigate-finish`, `popstate`, `pagehide`, and `pageshow`.
+- **YouTube Studio Icon Theme:** Dynamically detects YouTube's active dark/light theme via `dark`/`theme`/`data-theme` attributes (with computed background-luminance fallback) and updates `#studio-button-tweaktube` (`#ffffff` dark, `#000000` light) via an attribute-only `MutationObserver` only while enabled.
 - **Performance:** Only active rules evaluate on debounced `MutationObserver` batches, and observers disconnect when all rules are off.
-- **Known Limitations:** Cosmetic Premium wordmark replacement targets desktop `ytd-topbar-logo-renderer` (`#logo-icon`) and does not modify mobile `m.youtube.com` logo elements. Visibility selectors follow YouTube DOM structure and may need updates when YouTube changes its frontend.
+- **Known Limitations:** Cosmetic Premium wordmark replacement targets desktop `ytd-topbar-logo-renderer` (`#logo-icon`) and does not modify mobile `m.youtube.com` logo elements. Immersive Search intentionally keeps the overlay minimal without rendering a suggestion dropdown; YouTube's native autocomplete remains intact and returns whenever Immersive Search is closed or disabled. Visibility selectors follow YouTube DOM structure and may need updates when YouTube changes its frontend.

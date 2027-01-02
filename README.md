@@ -11,6 +11,12 @@
 **A minimal, powerful YouTube UI customisation extension for Chrome, Firefox and Zen Browser.**
 
 <p>
+  <a href="https://addons.mozilla.org/en-US/firefox/addon/tweaktube/">
+    <img src="./assets/firefox-addons-badge.svg" alt="Get it on Firefox Add-ons" height="54" />
+  </a>
+</p>
+
+<p>
   <a href="https://github.com/srikanthj13/TweakTube/releases/tag/v1.3.0"><img src="https://img.shields.io/badge/Version-v1.3.0-141414?style=for-the-badge&labelColor=090909" alt="Version v1.3.0" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-141414?style=for-the-badge&labelColor=090909" alt="MIT License" /></a>
   <a href="./.github/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/srikanthj13/TweakTube/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=090909&color=292929" alt="CI Status" /></a>
@@ -34,22 +40,22 @@
 TweakTube gives you clean, toggle-based control over YouTube's interface from a compact monochrome dark popup, with persistent preferences, JSON import/export, and an optional cosmetic Premium topbar wordmark. It customises page elements locally rather than blocking network requests—pair it with a dedicated content blocker such as [uBlock Origin](https://ublockorigin.com/) for network ad blocking.
 
 <p align="center">
-  <img src="assets/screenshots/popup-main.png" alt="TweakTube v1.2 popup default state" width="380" />
+  <img src="assets/screenshots/popup-main.png" alt="TweakTube v1.3.0 popup default state" width="380" />
 </p>
 
 <br>
 
 ## Customise YouTube
 
-Toggle 101 modular UI rules across **Across YouTube** and **Top Bar** controls, with live persistence across open YouTube tabs.
+Toggle 101 modular UI rules (103 settings total) across **Across YouTube** and **Top Bar** controls—including **Immersive Search** and **Hide Ask YouTube**—with live persistence across open YouTube tabs.
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="assets/screenshots/popup-general.png" alt="TweakTube v1.2 popup with Across YouTube settings expanded" width="340" />
+      <img src="assets/screenshots/popup-general.png" alt="TweakTube v1.3.0 popup with Across YouTube settings expanded" width="340" />
     </td>
     <td width="50%" align="center">
-      <img src="assets/screenshots/popup-header.png" alt="TweakTube v1.2 popup with Top Bar settings expanded" width="340" />
+      <img src="assets/screenshots/popup-header.png" alt="TweakTube v1.3.0 popup with Top Bar settings expanded showing Immersive Search and Hide Ask YouTube enabled" width="340" />
     </td>
   </tr>
 </table>
@@ -63,10 +69,10 @@ Fine-tune **Search Dropdown**, **Home Feed**, **Left Menu**, **Subscriptions**, 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="assets/screenshots/popup-search-results.png" alt="TweakTube v1.2 popup with Search Dropdown settings expanded" width="340" />
+      <img src="assets/screenshots/popup-search-results.png" alt="TweakTube v1.3.0 popup with Search Dropdown settings expanded" width="340" />
     </td>
     <td width="50%" align="center">
-      <img src="assets/screenshots/popup-home.png" alt="TweakTube v1.2 popup with Home Feed settings expanded" width="340" />
+      <img src="assets/screenshots/popup-home.png" alt="TweakTube v1.3.0 popup with Home Feed settings expanded" width="340" />
     </td>
   </tr>
 </table>
@@ -78,28 +84,34 @@ Fine-tune **Search Dropdown**, **Home Feed**, **Left Menu**, **Subscriptions**, 
 **Premium-Style Wordmark** keeps YouTube's red play icon and replaces only the desktop top-bar wordmark with a theme-aware cosmetic wordmark—no reload needed, automatically paused by *Blank Brand Corner*, and without unlocking YouTube Premium benefits.
 
 <p align="center">
-  <img src="assets/screenshots/popup-branding-enabled.png" alt="TweakTube v1.2 popup with Premium-Style Wordmark enabled" width="340" />
+  <img src="assets/screenshots/popup-branding-enabled.png" alt="TweakTube v1.3.0 popup with Premium-Style Wordmark enabled" width="340" />
 </p>
 
-![YouTube masthead showing TweakTube cosmetic Premium wordmark](assets/screenshots/youtube-premium-logo.png)
+![YouTube masthead showing TweakTube v1.3.0 cosmetic Premium wordmark](assets/screenshots/youtube-premium-logo.png)
 
 <br>
 
 ## See it in action
 
-YouTube dark mode with TweakTube's **Premium** wordmark, voice search hidden, the theme-aware white YouTube Studio shortcut added, and the search Shorts shelf hidden.
+YouTube dark mode with TweakTube v1.3.0's **Premium** wordmark, **Hide Ask YouTube** enabled, voice search hidden, the theme-aware white YouTube Studio shortcut added, and the search Shorts shelf hidden.
 
-![Customised YouTube search results page with TweakTube v1.2 enabled](assets/screenshots/youtube-customised.png)
+![Customised YouTube search results page with TweakTube v1.3.0 enabled](assets/screenshots/youtube-customised.png)
 
 <br>
 
 ## Immersive Search
 
-Enable **Immersive Search** under **Top Bar** (off by default) to open YouTube search in a minimal, focused, heavily blurred fullscreen overlay with a conditional magnifying-glass submit icon that appears once text is entered. Existing query text is preserved on normal clicks, clicking YouTube's native clear (`X`) button clears the query before opening empty, pressing `Enter` or clicking the search icon immediately runs the smooth closing animation without reopening while results load, and `Escape`, backdrop clicks, and SPA navigation clean up reliably. Automatically yields while *Hide Search Box* is enabled.
+Enable **Immersive Search** under **Top Bar** (off by default) to open YouTube search in a minimal, focused, heavily blurred fullscreen overlay with a conditional magnifying-glass submit icon that appears once text is entered. Updated in **v1.3.0** for compatibility with YouTube's newer search interface (`"Search or ask a question"`) alongside legacy `ytd-searchbox`, including sibling submit buttons, AI suggestion container suppression while active, dynamic DOM replacement handling, and SPA navigation focus suppression. Existing query text is preserved on normal clicks, clicking YouTube's native clear (`X`) button clears the query before opening empty, pressing `Enter` or clicking the search icon immediately runs the smooth closing animation without reopening while results load, and `Escape`, backdrop clicks, and SPA navigation clean up reliably. Automatically yields while *Hide Search Box* is enabled.
 
-![YouTube with TweakTube v1.2 Immersive Search overlay active](assets/screenshots/youtube-immersive-search.png)
+![YouTube with TweakTube v1.3.0 Immersive Search overlay active](assets/screenshots/youtube-immersive-search.png)
 
-**New in v1.3.0:** Improved Immersive Search compatibility with YouTube's updated search interface (`"Search or ask a question"`), added the independent **Hide Ask YouTube** setting under **Top Bar**, updated Firefox compatibility settings (`tweaktube-firefox@srikanthj13`, `strict_min_version: 142.0`, `data_collection_permissions: { "required": ["none"] }`), and updated documentation across all 103 controls. See [CHANGELOG.md](CHANGELOG.md) for full release notes.
+<br>
+
+## Hide Ask YouTube
+
+Enable **Hide Ask YouTube** under **Top Bar** (off by default, independent of *Immersive Search*) to remove only the **Ask YouTube** button from YouTube's search interface while keeping the search input (including its `"Search or ask a question"` placeholder), search icon, clear button, microphone, and normal suggestions intact. Dynamically rendered buttons are handled automatically, and turning the setting off restores the button immediately without requiring a reload. See the toggle enabled in the **Top Bar** screenshot above.
+
+See [CHANGELOG.md](CHANGELOG.md) for full **v1.3.0** release notes.
 
 <br>
 
@@ -120,7 +132,9 @@ Download [`tweaktube-chrome-v1.3.0.zip`](https://github.com/srikanthj13/TweakTub
 
 ### Firefox
 
-Download [`tweaktube-firefox-v1.3.0.xpi`](https://github.com/srikanthj13/TweakTube/releases/download/v1.3.0/tweaktube-firefox-v1.3.0.xpi) (**unsigned**). Temporary installations disappear after restarting Firefox, and permanent normal installation requires Mozilla signing (even for unlisted distribution). **Zen Browser** uses this same Firefox build and installation procedure.
+Install TweakTube directly from [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/tweaktube/) for permanent installation in **Firefox** and **Zen Browser**.
+
+For manual testing of the unsigned release package, download [`tweaktube-firefox-v1.3.0.xpi`](https://github.com/srikanthj13/TweakTube/releases/download/v1.3.0/tweaktube-firefox-v1.3.0.xpi) (**unsigned**). Temporary installations disappear after restarting Firefox:
 
 1. Download `tweaktube-firefox-v1.3.0.xpi` from [v1.3.0 Releases](https://github.com/srikanthj13/TweakTube/releases/tag/v1.3.0).
 2. For temporary testing, extract the `.xpi` archive.

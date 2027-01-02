@@ -40,7 +40,7 @@
 TweakTube gives you clean, toggle-based control over YouTube's interface from a compact monochrome dark popup, with persistent preferences, JSON import/export, and an optional cosmetic Premium topbar wordmark. It customises page elements locally rather than blocking network requests—pair it with a dedicated content blocker such as [uBlock Origin](https://ublockorigin.com/) for network ad blocking.
 
 <p align="center">
-  <img src="assets/screenshots/popup-main.png" alt="TweakTube v1.3.0 popup default state" width="380" />
+  <img src="assets/screenshots/popup-main.png" alt="TweakTube v1.3.0 popup default state" width="340" />
 </p>
 
 <br>
@@ -87,7 +87,7 @@ Fine-tune **Search Dropdown**, **Home Feed**, **Left Menu**, **Subscriptions**, 
   <img src="assets/screenshots/popup-branding-enabled.png" alt="TweakTube v1.3.0 popup with Premium-Style Wordmark enabled" width="340" />
 </p>
 
-![YouTube masthead showing TweakTube v1.3.0 cosmetic Premium wordmark](assets/screenshots/youtube-premium-logo.png)
+![YouTube masthead showing TweakTube v1.3.0 cosmetic Premium wordmark and Studio Shortcut](assets/screenshots/youtube-premium-logo.png)
 
 <br>
 

@@ -52,7 +52,7 @@ function readVersion() {
 }
 
 function formatReleaseVersion(version) {
-  return version.replace(/^(\d+\.\d+)\.0$/, "$1");
+  return version;
 }
 
 function countPlaceholders(text) {

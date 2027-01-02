@@ -207,6 +207,11 @@
 /* Keep YouTube's native autocomplete popup from bleeding behind the blur
  * while Immersive Search is active; restored immediately on close. */
 html.tt-immersive-search-active yt-searchbox .ytSearchboxComponentSuggestionsContainer,
+html.tt-immersive-search-active .ytSearchboxComponentSuggestionsContainer,
+html.tt-immersive-search-active yt-searchbox .ytSearchboxComponentAiSuggestionsContainer,
+html.tt-immersive-search-active .ytSearchboxComponentAiSuggestionsContainer,
+html.tt-immersive-search-active yt-searchbox [role="listbox"],
+html.tt-immersive-search-active ytd-searchbox [role="listbox"],
 html.tt-immersive-search-active .sbdd_a,
 html.tt-immersive-search-active #search-results.ytd-searchbox {
   visibility: hidden !important;

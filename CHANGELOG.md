@@ -2,6 +2,16 @@
 
 All notable changes to TweakTube are documented in this file.
 
+## [1.3.0] - 2027-01-02
+
+### Added
+- **Hide Ask YouTube** setting (`hide-ask-youtube`) under **Top Bar** (default: off), independently removing only the Ask YouTube button from YouTube's search interface while leaving the search input (including its `"Search or ask a question"` placeholder), search icon, clear button, microphone, and normal suggestions intact, with instant reload-free restoration when disabled.
+
+### Changed
+- Improved **Immersive Search** compatibility with both YouTube's legacy `ytd-searchbox` and updated `yt-searchbox` (`"Search or ask a question"`) search interfaces, including `<textarea>` support, non-form sibling search submit buttons, guarding against accidental Ask YouTube submission, AI suggestion container suppression while active, live element resolution across dynamic DOM replacement, and SPA navigation focus suppression.
+- Updated Firefox Gecko extension ID to `tweaktube-firefox@srikanthj13` and `strict_min_version` to `142.0` while preserving `data_collection_permissions: { "required": ["none"] }`.
+- Updated extension version, release archive naming (`v1.3.0`), setting counts (101 UI rules / 103 total settings), and documentation.
+
 ## [1.2.2] - 2026-12-29
 
 ### Fixed

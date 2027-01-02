@@ -10,15 +10,39 @@
   const SVG_NS = "http://www.w3.org/2000/svg";
   const CLOSE_FALLBACK_MS = 280;
   const CLEAR_PENDING_MS = 350;
+  const ACTION_PENDING_MS = 350;
+  const NAV_FOCUS_SUPPRESS_MS = 450;
+  const NAV_STUCK_FALLBACK_MS = 2000;
 
   const SEARCH_INPUT_SELECTOR = [
     'yt-searchbox input[name="search_query"]',
+    'yt-searchbox textarea[name="search_query"]',
+    "yt-searchbox input.ytSearchboxComponentInput",
+    "yt-searchbox textarea.ytSearchboxComponentInput",
+    'yt-searchbox input[placeholder="Search or ask a question"]',
+    'yt-searchbox textarea[placeholder="Search or ask a question"]',
+    'yt-searchbox input[aria-label*="Search" i]',
+    'yt-searchbox textarea[aria-label*="Search" i]',
     'ytd-searchbox input[name="search_query"]',
+    'ytd-searchbox textarea[name="search_query"]',
+    "ytd-searchbox input#search",
     'form[action="/results"] input[name="search_query"]',
+    'form[action="/results"] textarea[name="search_query"]',
     'input#search[name="search_query"]',
+    "input#search",
   ].join(", ");
 
+  const SEARCH_HOST_SELECTOR = "yt-searchbox, ytd-searchbox";
   const SEARCH_CONTAINER_SELECTOR = "yt-searchbox, ytd-searchbox, form";
+  const SEARCH_RECT_CONTAINER_SELECTOR =
+    "yt-searchbox, ytd-searchbox, .ytSearchboxComponentInputBox, form";
+  const SUGGESTIONS_CONTAINER_SELECTOR = [
+    ".ytSearchboxComponentSuggestionsContainer",
+    ".ytSearchboxComponentAiSuggestionsContainer",
+    "#search-results",
+    ".sbdd_a",
+    '[role="listbox"]',
+  ].join(", ");
   const CLEAR_BUTTON_SELECTOR = [
     "button.ytSearchboxComponentClearButton",
     ".ytSearchboxComponentClearButton",
@@ -28,11 +52,30 @@
     'button[aria-label="Clear search query"]',
     'button[aria-label*="Clear" i]',
   ].join(", ");
-  const SEARCH_SUBMIT_SELECTOR = [
-    'button[type="submit"]',
+  const VOICE_BUTTON_SELECTOR = [
+    "#voice-search-button",
+    'button[aria-label*="voice" i]',
+    'button[aria-label*="microphone" i]',
+  ].join(", ");
+  const SEARCH_SUBMIT_PRIORITY_SELECTOR = [
     "button.ytSearchboxComponentSearchButton",
     "button#search-icon-legacy",
+    'button[aria-label="Search"]',
+    'button[title="Search"]',
   ].join(", ");
+  const GENERIC_SUBMIT_SELECTOR = 'button[type="submit"], input[type="submit"]';
+  const INTERACTIVE_CONTROL_SELECTOR =
+    'button, a, [role="button"], yt-button-view-model, yt-button-shape, ytd-button-renderer, tp-yt-paper-button';
+  const IGNORED_INPUT_TYPES = new Set([
+    "hidden",
+    "submit",
+    "button",
+    "checkbox",
+    "radio",
+    "file",
+    "image",
+    "reset",
+  ]);
 
   let enabled = false;
   let listenersAttached = false;
@@ -44,6 +87,9 @@
   let unlockKeyListenerAttached = false;
   let clearPending = false;
   let pendingClearInput = null;
+  let actionPending = false;
+  let isNavigating = false;
+  let navFocusSuppressed = false;
   let backdropPressStarted = false;
 
   let overlayEl = null;
@@ -58,6 +104,9 @@
   let closeTimer = null;
   let clearPendingTimer = null;
   let clearOpenTimer = null;
+  let actionPendingTimer = null;
+  let navSuppressTimer = null;
+  let navStuckTimer = null;
   let pendingCloseCleanup = null;
   let keydownAttached = false;
 
@@ -76,74 +125,368 @@
     }
   }
 
+  function getLowerAttr(el, name) {
+    if (!el || typeof el.getAttribute !== "function") {
+      return "";
+    }
+    const raw = el.getAttribute(name);
+    return typeof raw === "string" ? raw.trim().toLowerCase() : "";
+  }
+
+  function getNormalizedText(el) {
+    if (!el || typeof el.textContent !== "string") {
+      return "";
+    }
+    return el.textContent.replace(/\s+/g, " ").trim().toLowerCase();
+  }
+
+  function isElementInsideOverlay(el) {
+    return Boolean(
+      overlayEl && typeof overlayEl.contains === "function" && overlayEl.contains(el),
+    );
+  }
+
+  function matchesSafe(el, selector) {
+    if (!el || typeof el.matches !== "function") {
+      return false;
+    }
+    try {
+      return Boolean(el.matches(selector));
+    } catch {
+      return false;
+    }
+  }
+
+  function closestSafe(el, selector) {
+    if (!el || typeof el.closest !== "function") {
+      return null;
+    }
+    try {
+      return el.closest(selector);
+    } catch {
+      return null;
+    }
+  }
+
+  function isEditableSearchField(el) {
+    if (!el || el.nodeType !== 1 || el.isConnected === false) {
+      return false;
+    }
+    if (isElementInsideOverlay(el)) {
+      return false;
+    }
+    const tag =
+      typeof el.localName === "string" && el.localName
+        ? el.localName.toLowerCase()
+        : String(el.tagName || "").toLowerCase();
+    if (tag === "textarea") {
+      return true;
+    }
+    if (tag === "input") {
+      const type = getLowerAttr(el, "type");
+      return !IGNORED_INPUT_TYPES.has(type);
+    }
+    return false;
+  }
+
+  function isClearControl(el) {
+    if (!el || el.nodeType !== 1) {
+      return false;
+    }
+    if (matchesSafe(el, CLEAR_BUTTON_SELECTOR)) {
+      return true;
+    }
+    if (el.classList && el.classList.contains("ytSearchboxComponentClearButton")) {
+      return true;
+    }
+    if (el.id === "search-clear-button") {
+      return true;
+    }
+    const aria = getLowerAttr(el, "aria-label");
+    return aria.includes("clear");
+  }
+
+  function isVoiceControl(el) {
+    if (!el || el.nodeType !== 1) {
+      return false;
+    }
+    if (matchesSafe(el, VOICE_BUTTON_SELECTOR)) {
+      return true;
+    }
+    const aria = getLowerAttr(el, "aria-label");
+    return aria.includes("voice") || aria.includes("microphone");
+  }
+
+  function isSearchSubmitControl(el) {
+    if (!el || el.nodeType !== 1) {
+      return false;
+    }
+    if (el.classList && el.classList.contains("ytSearchboxComponentSearchButton")) {
+      return true;
+    }
+    if (el.id === "search-icon-legacy") {
+      return true;
+    }
+    const aria = getLowerAttr(el, "aria-label");
+    const title = getLowerAttr(el, "title");
+    return aria === "search" || title === "search";
+  }
+
+  function isProtectedSearchControl(el) {
+    if (!el || el.nodeType !== 1) {
+      return false;
+    }
+    const tag =
+      typeof el.localName === "string" && el.localName
+        ? el.localName.toLowerCase()
+        : String(el.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "form") {
+      return true;
+    }
+    if (isClearControl(el) || isVoiceControl(el) || isSearchSubmitControl(el)) {
+      return true;
+    }
+    if (
+      el.classList &&
+      (el.classList.contains("ytSearchboxComponentClearButtonWrapper") ||
+        el.classList.contains("ytSearchboxComponentInput") ||
+        el.classList.contains("ytSearchboxComponentSuggestionsContainer") ||
+        el.classList.contains("ytSearchboxComponentAiSuggestionsContainer"))
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  function isAskYouTubeControl(el) {
+    if (!el || el.nodeType !== 1 || isElementInsideOverlay(el)) {
+      return false;
+    }
+    if (!closestSafe(el, SEARCH_HOST_SELECTOR)) {
+      return false;
+    }
+    if (closestSafe(el, SUGGESTIONS_CONTAINER_SELECTOR)) {
+      return false;
+    }
+    if (isProtectedSearchControl(el)) {
+      return false;
+    }
+    if (
+      typeof el.querySelector === "function" &&
+      el.querySelector(
+        "input, textarea, form, button.ytSearchboxComponentSearchButton, button#search-icon-legacy, button.ytSearchboxComponentClearButton, #search-clear-button, #voice-search-button, .ytSearchboxComponentSuggestionsContainer, .ytSearchboxComponentAiSuggestionsContainer",
+      )
+    ) {
+      return false;
+    }
+
+    const aria = getLowerAttr(el, "aria-label");
+    const title = getLowerAttr(el, "title");
+    const text = getNormalizedText(el);
+    if (
+      aria.includes("ask youtube") ||
+      aria === "ask" ||
+      aria.startsWith("ask ") ||
+      title.includes("ask youtube") ||
+      title === "ask" ||
+      title.startsWith("ask ") ||
+      text === "ask youtube" ||
+      text === "ask"
+    ) {
+      return true;
+    }
+
+    const hasClientVe =
+      typeof el.hasAttribute === "function" && el.hasAttribute("client-ve-type");
+    const parent = el.parentElement;
+    if (hasClientVe && parent && parent.classList) {
+      if (parent.classList.contains("ytSearchboxComponentInputBox")) {
+        return true;
+      }
+      if (
+        parent.classList.contains("ytSearchboxComponentActions") &&
+        el.classList &&
+        el.classList.contains("ytSearchboxComponentActionsButton")
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function getNonSearchActionFromTarget(target) {
+    let cur = target && target.nodeType === 1 ? target : null;
+    while (cur && !isElementInsideOverlay(cur)) {
+      if (
+        isSearchSubmitControl(cur) ||
+        isVoiceControl(cur) ||
+        isAskYouTubeControl(cur)
+      ) {
+        if (closestSafe(cur, SEARCH_HOST_SELECTOR) || isVoiceControl(cur)) {
+          return cur;
+        }
+      }
+      if (matchesSafe(cur, SEARCH_HOST_SELECTOR)) {
+        break;
+      }
+      cur = cur.parentElement;
+    }
+    return null;
+  }
+
   function getSearchInputFromTarget(target) {
-    if (!target || target.nodeType !== 1) {
+    if (!target || target.nodeType !== 1 || isElementInsideOverlay(target)) {
       return null;
     }
-    if (overlayEl && typeof overlayEl.contains === "function" && overlayEl.contains(target)) {
+    if (closestSafe(target, SUGGESTIONS_CONTAINER_SELECTOR)) {
       return null;
     }
-    if (typeof target.matches === "function" && target.matches(SEARCH_INPUT_SELECTOR)) {
+    if (matchesSafe(target, SEARCH_INPUT_SELECTOR) && isEditableSearchField(target)) {
       return target;
     }
-    if (typeof target.closest === "function") {
-      const matched = target.closest(SEARCH_INPUT_SELECTOR);
-      if (matched) {
-        return matched;
+    const matched = closestSafe(target, SEARCH_INPUT_SELECTOR);
+    if (matched && isEditableSearchField(matched)) {
+      return matched;
+    }
+    // Allow clicking non-interactive padding inside the new input box wrapper
+    // without hijacking the Ask YouTube, clear, voice, or submit buttons.
+    if (
+      closestSafe(target, INTERACTIVE_CONTROL_SELECTOR) ||
+      getClearButtonFromTarget(target) ||
+      getNonSearchActionFromTarget(target)
+    ) {
+      return null;
+    }
+    const inputBox = closestSafe(target, ".ytSearchboxComponentInputBox");
+    if (inputBox && typeof inputBox.querySelector === "function") {
+      const candidates =
+        typeof inputBox.querySelectorAll === "function"
+          ? inputBox.querySelectorAll(SEARCH_INPUT_SELECTOR)
+          : [inputBox.querySelector(SEARCH_INPUT_SELECTOR)];
+      for (const candidate of candidates) {
+        if (isEditableSearchField(candidate)) {
+          return candidate;
+        }
       }
     }
     return null;
+  }
+
+  function resolveLiveSearchInput(preferredInput) {
+    if (preferredInput && isEditableSearchField(preferredInput)) {
+      return preferredInput;
+    }
+    if (typeof document === "undefined" || typeof document.querySelectorAll !== "function") {
+      return null;
+    }
+    const candidates = document.querySelectorAll(SEARCH_INPUT_SELECTOR);
+    let fallback = null;
+    for (const candidate of candidates) {
+      if (!isEditableSearchField(candidate)) {
+        continue;
+      }
+      if (closestSafe(candidate, SEARCH_HOST_SELECTOR)) {
+        return candidate;
+      }
+      if (!fallback) {
+        fallback = candidate;
+      }
+    }
+    return fallback;
   }
 
   function getSearchContainer(input) {
     if (!input) {
       return null;
     }
-    if (typeof input.closest === "function") {
-      return input.closest(SEARCH_CONTAINER_SELECTOR) || input;
+    const order = [
+      closestSafe(input, "yt-searchbox"),
+      closestSafe(input, "ytd-searchbox"),
+      closestSafe(input, ".ytSearchboxComponentInputBox"),
+      closestSafe(input, "form"),
+      input,
+    ];
+    for (const candidate of order) {
+      if (candidate && getElementRect(candidate)) {
+        return candidate;
+      }
     }
-    return input;
+    return closestSafe(input, SEARCH_RECT_CONTAINER_SELECTOR) || input;
   }
 
   function getClearButtonFromTarget(target) {
-    if (!target || target.nodeType !== 1) {
-      return null;
-    }
-    if (overlayEl && typeof overlayEl.contains === "function" && overlayEl.contains(target)) {
+    if (!target || target.nodeType !== 1 || isElementInsideOverlay(target)) {
       return null;
     }
     let clearBtn = null;
-    if (typeof target.matches === "function" && target.matches(CLEAR_BUTTON_SELECTOR)) {
+    if (matchesSafe(target, CLEAR_BUTTON_SELECTOR)) {
       clearBtn = target;
-    } else if (typeof target.closest === "function") {
-      clearBtn = target.closest(CLEAR_BUTTON_SELECTOR);
+    } else {
+      clearBtn = closestSafe(target, CLEAR_BUTTON_SELECTOR);
     }
     if (!clearBtn) {
       return null;
     }
-    if (typeof clearBtn.closest === "function" && !clearBtn.closest(SEARCH_CONTAINER_SELECTOR)) {
+    if (!closestSafe(clearBtn, SEARCH_CONTAINER_SELECTOR)) {
       return null;
     }
     return clearBtn;
   }
 
   function getSearchInputInContainer(el) {
-    const container =
-      el && typeof el.closest === "function"
-        ? el.closest(SEARCH_CONTAINER_SELECTOR)
-        : null;
+    const container = closestSafe(el, SEARCH_CONTAINER_SELECTOR);
     if (container && typeof container.querySelector === "function") {
-      const matched = container.querySelector('input[name="search_query"], input#search');
-      if (matched) {
+      const matched = container.querySelector(
+        'input[name="search_query"], textarea[name="search_query"], input.ytSearchboxComponentInput, textarea.ytSearchboxComponentInput, input#search',
+      );
+      if (matched && isEditableSearchField(matched)) {
         return matched;
       }
     }
-    if (pendingClearInput && pendingClearInput.isConnected !== false) {
-      return pendingClearInput;
+    return resolveLiveSearchInput(pendingClearInput);
+  }
+
+  function isValidSearchSubmitButton(btn) {
+    if (!btn || btn.nodeType !== 1) {
+      return false;
     }
-    return typeof document !== "undefined" && typeof document.querySelector === "function"
-      ? document.querySelector(SEARCH_INPUT_SELECTOR)
-      : null;
+    if (isClearControl(btn) || isVoiceControl(btn) || isAskYouTubeControl(btn)) {
+      return false;
+    }
+    return true;
+  }
+
+  function findValidButtonIn(rootEl, selector) {
+    if (!rootEl || typeof rootEl.querySelectorAll !== "function") {
+      return null;
+    }
+    for (const candidate of rootEl.querySelectorAll(selector)) {
+      if (isValidSearchSubmitButton(candidate)) {
+        return candidate;
+      }
+    }
+    return null;
+  }
+
+  function findSearchSubmitButton(form, container) {
+    return (
+      findValidButtonIn(form, SEARCH_SUBMIT_PRIORITY_SELECTOR) ||
+      findValidButtonIn(container, SEARCH_SUBMIT_PRIORITY_SELECTOR) ||
+      findValidButtonIn(form, GENERIC_SUBMIT_SELECTOR) ||
+      findValidButtonIn(container, GENERIC_SUBMIT_SELECTOR)
+    );
+  }
+
+  function hasUnsafeSubmitterInForm(form) {
+    if (!form || typeof form.querySelectorAll !== "function") {
+      return false;
+    }
+    for (const btn of form.querySelectorAll(GENERIC_SUBMIT_SELECTOR)) {
+      if (isAskYouTubeControl(btn)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   function clearPendingState() {
@@ -157,6 +500,82 @@
     }
     clearPending = false;
     pendingClearInput = null;
+  }
+
+  function clearActionPendingState() {
+    if (actionPendingTimer !== null) {
+      clearTimeout(actionPendingTimer);
+      actionPendingTimer = null;
+    }
+    actionPending = false;
+  }
+
+  function markActionPending() {
+    if (actionPendingTimer !== null) {
+      clearTimeout(actionPendingTimer);
+    }
+    actionPending = true;
+    actionPendingTimer = setTimeout(() => {
+      actionPendingTimer = null;
+      actionPending = false;
+    }, ACTION_PENDING_MS);
+  }
+
+  function clearNavigationSuppressState() {
+    if (navSuppressTimer !== null) {
+      clearTimeout(navSuppressTimer);
+      navSuppressTimer = null;
+    }
+    if (navStuckTimer !== null) {
+      clearTimeout(navStuckTimer);
+      navStuckTimer = null;
+    }
+    isNavigating = false;
+    navFocusSuppressed = false;
+    if (!submitLocked) {
+      detachUnlockKeyListener();
+    }
+  }
+
+  function markNavigationStarted() {
+    if (navSuppressTimer !== null) {
+      clearTimeout(navSuppressTimer);
+      navSuppressTimer = null;
+    }
+    if (navStuckTimer !== null) {
+      clearTimeout(navStuckTimer);
+    }
+    isNavigating = true;
+    navFocusSuppressed = true;
+    attachUnlockKeyListener();
+    navStuckTimer = setTimeout(() => {
+      navStuckTimer = null;
+      isNavigating = false;
+      navFocusSuppressed = false;
+      if (!submitLocked) {
+        detachUnlockKeyListener();
+      }
+    }, NAV_STUCK_FALLBACK_MS);
+  }
+
+  function markNavigationFinished() {
+    if (navStuckTimer !== null) {
+      clearTimeout(navStuckTimer);
+      navStuckTimer = null;
+    }
+    if (navSuppressTimer !== null) {
+      clearTimeout(navSuppressTimer);
+    }
+    isNavigating = false;
+    navFocusSuppressed = true;
+    attachUnlockKeyListener();
+    navSuppressTimer = setTimeout(() => {
+      navSuppressTimer = null;
+      navFocusSuppressed = false;
+      if (!submitLocked) {
+        detachUnlockKeyListener();
+      }
+    }, NAV_FOCUS_SUPPRESS_MS);
   }
 
   function markClearPending(clearBtn) {
@@ -192,16 +611,30 @@
       return;
     }
     const nextValue = String(value);
-    const proto =
-      typeof HTMLInputElement !== "undefined" ? HTMLInputElement.prototype : null;
+    const isTextArea =
+      typeof input.localName === "string"
+        ? input.localName.toLowerCase() === "textarea"
+        : String(input.tagName || "").toUpperCase() === "TEXTAREA";
+    const proto = isTextArea
+      ? typeof HTMLTextAreaElement !== "undefined"
+        ? HTMLTextAreaElement.prototype
+        : null
+      : typeof HTMLInputElement !== "undefined"
+        ? HTMLInputElement.prototype
+        : null;
     const descriptor = proto
       ? Object.getOwnPropertyDescriptor(proto, "value")
       : null;
-    if (descriptor && typeof descriptor.set === "function") {
+    if (
+      descriptor &&
+      typeof descriptor.set === "function" &&
+      typeof proto.isPrototypeOf === "function" &&
+      proto.isPrototypeOf(input)
+    ) {
       descriptor.set.call(input, nextValue);
-    } else {
-      input.value = nextValue;
+      return;
     }
+    input.value = nextValue;
   }
 
   function dispatchValueEvents(input) {
@@ -316,7 +749,7 @@
   }
 
   function handleSubmitUnlockKeyDown(event) {
-    if (!submitLocked) {
+    if (!submitLocked && !isNavigating && !navFocusSuppressed) {
       detachUnlockKeyListener();
       return;
     }
@@ -325,6 +758,7 @@
     }
     if (event && (event.key === "/" || event.key === "Tab")) {
       clearSubmitLock();
+      clearNavigationSuppressState();
     }
   }
 
@@ -348,7 +782,9 @@
 
   function clearSubmitLock() {
     submitLocked = false;
-    detachUnlockKeyListener();
+    if (!isNavigating && !navFocusSuppressed) {
+      detachUnlockKeyListener();
+    }
   }
 
   function lockForSubmitNavigation() {
@@ -534,39 +970,54 @@
   }
 
   function submitOriginalSearch(sourceInput, trimmedQuery) {
-    if (sourceInput && sourceInput.isConnected !== false) {
-      syncValueToSource(sourceInput, trimmedQuery, true);
+    const liveInput = resolveLiveSearchInput(sourceInput);
+    if (liveInput) {
+      syncValueToSource(liveInput, trimmedQuery, true);
 
-      const form =
-        sourceInput.form ||
-        (typeof sourceInput.closest === "function"
-          ? sourceInput.closest("form")
-          : null);
+      const form = liveInput.form || closestSafe(liveInput, "form");
+      const container = closestSafe(liveInput, SEARCH_HOST_SELECTOR);
+      const submitBtn = findSearchSubmitButton(form, container);
 
-      if (form) {
-        const submitBtn =
-          typeof form.querySelector === "function"
-            ? form.querySelector(SEARCH_SUBMIT_SELECTOR)
-            : null;
+      const submitBtnAssociatedWithForm = Boolean(
+        form &&
+          submitBtn &&
+          ((typeof form.contains === "function" && form.contains(submitBtn)) ||
+            submitBtn.form === form),
+      );
+      const isNativeSubmitBtn = Boolean(
+        submitBtn &&
+          (getLowerAttr(submitBtn, "type") === "submit" ||
+            submitBtn.type === "submit"),
+      );
 
+      if (
+        form &&
+        submitBtnAssociatedWithForm &&
+        isNativeSubmitBtn &&
+        typeof form.requestSubmit === "function"
+      ) {
+        try {
+          form.requestSubmit(submitBtn);
+          return;
+        } catch {
+          // Fall through to click/submit if requestSubmit rejects.
+        }
+      }
+
+      if (submitBtn && typeof submitBtn.click === "function") {
+        submitBtn.click();
+        return;
+      }
+
+      if (form && !hasUnsafeSubmitterInForm(form)) {
         if (typeof form.requestSubmit === "function") {
           try {
-            if (submitBtn) {
-              form.requestSubmit(submitBtn);
-            } else {
-              form.requestSubmit();
-            }
+            form.requestSubmit();
             return;
           } catch {
-            // Fall through to click/submit if requestSubmit rejects.
+            // Fall through to form.submit().
           }
         }
-
-        if (submitBtn && typeof submitBtn.click === "function") {
-          submitBtn.click();
-          return;
-        }
-
         if (typeof form.submit === "function") {
           form.submit();
           return;
@@ -671,14 +1122,17 @@
 
     setRootActiveClass(false);
 
-    if (syncValue && previousSource && previousSource.isConnected !== false) {
-      syncValueToSource(previousSource, draftValue, false);
+    const liveSource =
+      syncValue || restoreFocus ? resolveLiveSearchInput(previousSource) : null;
+
+    if (syncValue && liveSource) {
+      syncValueToSource(liveSource, draftValue, false);
     }
 
-    if (restoreFocus && previousSource && previousSource.isConnected !== false) {
+    if (restoreFocus && liveSource) {
       isRestoringFocus = true;
       try {
-        focusSafely(previousSource);
+        focusSafely(liveSource);
       } finally {
         isRestoringFocus = false;
       }
@@ -694,7 +1148,7 @@
     }
 
     const { forceEmpty = false } = options;
-    const input = targetInput || document.querySelector(SEARCH_INPUT_SELECTOR);
+    const input = resolveLiveSearchInput(targetInput);
     if (!input) {
       return;
     }
@@ -806,7 +1260,7 @@
     cancelPendingFrames();
     isClosing = true;
 
-    applyFlipOffsets(previousSource, surfaceEl);
+    applyFlipOffsets(resolveLiveSearchInput(previousSource), surfaceEl);
     overlayEl.classList.remove(OPEN_CLASS);
     overlayEl.classList.add(CLOSING_CLASS);
 
@@ -854,6 +1308,7 @@
     const target = event && event.target;
     const clearBtn = getClearButtonFromTarget(target);
     if (clearBtn) {
+      clearActionPendingState();
       if (submitLocked && !isClosing) {
         clearSubmitLock();
       }
@@ -862,8 +1317,16 @@
       markClearPending(clearBtn);
       return;
     }
-    if (submitLocked && !isClosing && getSearchInputFromTarget(target)) {
-      clearSubmitLock();
+    if (getNonSearchActionFromTarget(target)) {
+      markActionPending();
+      return;
+    }
+    if (!isClosing && getSearchInputFromTarget(target)) {
+      clearActionPendingState();
+      clearNavigationSuppressState();
+      if (submitLocked) {
+        clearSubmitLock();
+      }
     }
   }
 
@@ -879,6 +1342,8 @@
     const clearBtn = getClearButtonFromTarget(target);
     if (clearBtn) {
       if (event.type === "click" && !isOpen) {
+        clearActionPendingState();
+        clearNavigationSuppressState();
         if (submitLocked && !isClosing) {
           clearSubmitLock();
         }
@@ -896,17 +1361,28 @@
           if (typeof document !== "undefined" && document.hidden) {
             return;
           }
-          if (inputForClear && inputForClear.isConnected !== false && inputForClear.value !== "") {
-            syncValueToSource(inputForClear, "", true);
+          const liveInput = resolveLiveSearchInput(inputForClear);
+          if (liveInput && liveInput.value !== "") {
+            syncValueToSource(liveInput, "", true);
           }
-          open(inputForClear, { forceEmpty: true });
+          open(liveInput, { forceEmpty: true });
         }, 0);
+      }
+      return;
+    }
+
+    if (getNonSearchActionFromTarget(target)) {
+      if (!isOpen) {
+        markActionPending();
       }
       return;
     }
 
     const input = getSearchInputFromTarget(target);
     if (!input) {
+      return;
+    }
+    if (event.type === "focusin" && (actionPending || isNavigating || navFocusSuppressed)) {
       return;
     }
     if (submitLocked) {
@@ -917,6 +1393,10 @@
       }
       clearSubmitLock();
     }
+    if (event.type === "click") {
+      clearActionPendingState();
+      clearNavigationSuppressState();
+    }
     if (clearPending) {
       pendingClearInput = input;
       return;
@@ -926,10 +1406,21 @@
 
   function handleNavigation(event) {
     clearPendingState();
-    const isNavStart = event && event.type === "yt-navigate-start";
-    if (isNavStart && submitLocked && isClosing) {
-      // Let the smooth submit-closing animation finish without snapping shut.
-      return;
+    clearActionPendingState();
+    const type = event && event.type;
+    if (type === "yt-navigate-start") {
+      markNavigationStarted();
+      if (submitLocked && isClosing) {
+        // Let the smooth submit-closing animation finish without snapping shut.
+        return;
+      }
+    } else if (
+      type === "yt-navigate-finish" ||
+      type === "popstate" ||
+      type === "pageshow" ||
+      type === "pagehide"
+    ) {
+      markNavigationFinished();
     }
     if (isOpen || overlayEl) {
       close({ immediate: true, restoreFocus: false, syncValue: false });
@@ -978,7 +1469,10 @@
     enabled = false;
     clearSubmitLock();
     clearPendingState();
+    clearActionPendingState();
+    clearNavigationSuppressState();
     detachListeners();
+    detachUnlockKeyListener();
     close({ immediate: true, restoreFocus: false, syncValue: false });
   }
 

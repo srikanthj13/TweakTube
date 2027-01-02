@@ -15,6 +15,7 @@
 
   const PREMIUM_BRANDING_ID = "premium-branding";
   const IMMERSIVE_SEARCH_ID = "immersive-search";
+  const HIDE_ASK_YOUTUBE_ID = "hide-ask-youtube";
   const HIDE_LOGO_ID = "logo";
   const HIDE_SEARCH_BAR_ID = "search-bar";
 
@@ -118,6 +119,12 @@
       selector: "//*[@id='voice-search-button']",
       property: DISPLAY,
       style: DISPLAY_NONE,
+      pageTypes: [],
+    },
+    {
+      id: "hide-ask-youtube",
+      selector:
+        "//yt-searchbox//*[contains(translate(@aria-label, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'ask youtube')] | //ytd-searchbox//*[contains(translate(@aria-label, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'ask youtube')] | //yt-searchbox//*[contains(concat(' ', normalize-space(@class), ' '), ' ytSearchboxComponentActions ')]/*[contains(concat(' ', normalize-space(@class), ' '), ' ytSearchboxComponentActionsButton ') and @client-ve-type] | //yt-searchbox//*[contains(concat(' ', normalize-space(@class), ' '), ' ytSearchboxComponentInputBox ')]/*[@client-ve-type]",
       pageTypes: [],
     },
     {
@@ -857,6 +864,7 @@
     VERSION,
     PREMIUM_BRANDING_ID,
     IMMERSIVE_SEARCH_ID,
+    HIDE_ASK_YOUTUBE_ID,
     HIDE_LOGO_ID,
     HIDE_SEARCH_BAR_ID,
     PAGE_TYPES,

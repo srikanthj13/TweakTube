@@ -1,6 +1,6 @@
-# TweakTube v1.2.2 — Full Reference
+# TweakTube v1.3.0 — Full Reference
 
-## Settings Inventory (102 Controls)
+## Settings Inventory (103 Controls)
 
 ### Signature Look (1)
 - `premium-branding`: **Premium-Style Wordmark** — Swaps the top-bar logo for the classic Premium wordmark without unlocking Premium perks. (Pauses automatically when `logo` is enabled.)
@@ -14,10 +14,11 @@
 - `lowercase-title`: **Calm Case Titles** — Converts video titles to lowercase so ALL-CAPS shouting stops competing for attention.
 - `video-meta-data`: **Hide Stats Row** — Drops the view count and upload age line beneath video titles.
 
-### Top Bar (7)
+### Top Bar (8)
 - `logo`: **Blank Brand Corner** — Removes the YouTube logo from the upper-left corner of the top bar.
 - `search-bar`: **Hide Search Box** — Takes the search field completely out of the top bar.
 - `immersive-search`: **Immersive Search** — Open YouTube search in a focused, blurred fullscreen experience. (Default: `false`; pauses automatically when `search-bar` is enabled.)
+- `hide-ask-youtube`: **Hide Ask YouTube** — Removes the Ask YouTube button from YouTube's search interface while keeping the normal search bar and search functionality intact. (Default: `false`; independent of `immersive-search`.)
 - `microphone-search`: **Mute the Mic Button** — Removes the voice-search microphone sitting beside the search box.
 - `create`: **Hide Upload Button** — Clears the Create button from the top-right action strip.
 - `studio-button`: **Studio Shortcut** — Drops a theme-aware link to YouTube Studio right into the top bar.
@@ -149,7 +150,8 @@ Standard release builds of Mozilla Firefox (and Firefox-based browsers such as Z
 ## Technical Architecture & Known Limitations
 
 - **Storage & Sync:** Preferences persist under `tweaktube_settings` in `chrome.storage.local`, sync across open YouTube tabs via `chrome.storage.onChanged`, and support JSON export (`tweaktube-settings.json`), import, and reset.
-- **Immersive Search:** Disabled by default (`false`) so existing users keep YouTube's standard search interaction unless enabled under **Top Bar → Immersive Search**. When enabled, clicking or focusing YouTube's search input activates a single fixed `backdrop-filter`-blurred overlay with a centered translucent dark input matching the minimal reference layout (with a CSS blur fallback on `ytd-app`/`ytm-app` when `backdrop-filter` is unavailable) and a conditional magnifying-glass submit icon that appears once text is entered. Clicking YouTube's native clear (`X`) button clears the query before opening empty, normal clicks preserve existing search text, and `Enter` or submit-icon clicks close smoothly immediately without reopening during navigation. No overlay DOM, `MutationObserver`, or active `keydown` interception runs while inactive. Respects `prefers-reduced-motion` and cleans up on `Escape`, backdrop click, `yt-navigate-start`/`yt-navigate-finish`, `popstate`, `pagehide`, and `pageshow`.
+- **Immersive Search:** Disabled by default (`false`) so existing users keep YouTube's standard search interaction unless enabled under **Top Bar → Immersive Search**. Supports both YouTube's legacy `ytd-searchbox` and updated `yt-searchbox` ("Search or ask a question") search interfaces, including sibling submit buttons, dynamically replaced search elements, and AI suggestion containers (`ytSearchboxComponentAiSuggestionsContainer`). When enabled, clicking or focusing YouTube's search input activates a single fixed `backdrop-filter`-blurred overlay with a centered translucent dark input matching the minimal reference layout (with a CSS blur fallback on `ytd-app`/`ytm-app` when `backdrop-filter` is unavailable) and a conditional magnifying-glass submit icon that appears once text is entered. Clicking YouTube's native clear (`X`) button clears the query before opening empty, normal clicks preserve existing search text, and `Enter` or submit-icon clicks close smoothly immediately without reopening during navigation. No overlay DOM, `MutationObserver`, or active `keydown` interception runs while inactive. Respects `prefers-reduced-motion` and cleans up on `Escape`, backdrop click, `yt-navigate-start`/`yt-navigate-finish`, `popstate`, `pagehide`, and `pageshow`.
+- **Hide Ask YouTube:** Disabled by default (`false`) under **Top Bar → Hide Ask YouTube** and completely independent of Immersive Search. Targets only the Ask YouTube button within YouTube's search interface while preserving the search input (including its "Search or ask a question" placeholder), search icon, clear button, voice microphone, and normal suggestions. Tracks hidden elements via `data-tweaktube-hidden-ask-youtube` so disabling restores the button immediately without requiring a reload.
 - **YouTube Studio Icon Theme:** Dynamically detects YouTube's active dark/light theme via `dark`/`theme`/`data-theme` attributes (with computed background-luminance fallback) and updates `#studio-button-tweaktube` (`#ffffff` dark, `#000000` light) via an attribute-only `MutationObserver` only while enabled.
 - **Performance:** Only active rules evaluate on debounced `MutationObserver` batches, and observers disconnect when all rules are off.
 - **Known Limitations:** Cosmetic Premium wordmark replacement targets desktop `ytd-topbar-logo-renderer` (`#logo-icon`) and does not modify mobile `m.youtube.com` logo elements. Immersive Search intentionally keeps the overlay minimal without rendering a suggestion dropdown; YouTube's native autocomplete remains intact and returns whenever Immersive Search is closed or disabled. Visibility selectors follow YouTube DOM structure and may need updates when YouTube changes its frontend.

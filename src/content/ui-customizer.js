@@ -15,9 +15,239 @@
   const STUDIO_BUTTON_ID = "studio-button-tweaktube";
   const VIDEO_THUMBNAIL_WRAPPER_ID = "video-thumbnail-wrapper-tweaktube";
   const VIDEO_THUMBNAIL_IMG_ID = "video-thumbnail-tweaktube";
+  const HIDDEN_ASK_YOUTUBE_ATTR = "data-tweaktube-hidden-ask-youtube";
+  const PREV_DISPLAY_ATTR = "data-tweaktube-prev-display";
+  const ASK_SEARCH_ROOT_SELECTOR = "yt-searchbox, ytd-searchbox";
+  const ASK_MASTHEAD_CENTER_SELECTOR = "ytd-masthead #center";
+  const ASK_SUGGESTIONS_SELECTOR =
+    '.ytSearchboxComponentSuggestionsContainer, .ytSearchboxComponentAiSuggestionsContainer, #search-results, .sbdd_a, [role="listbox"]';
+  const ASK_PROTECTED_DESCENDANT_SELECTOR =
+    "input, textarea, form, button.ytSearchboxComponentSearchButton, button#search-icon-legacy, button.ytSearchboxComponentClearButton, #search-clear-button, #voice-search-button, .ytSearchboxComponentSuggestionsContainer, .ytSearchboxComponentAiSuggestionsContainer";
+  const ASK_WRAPPER_TAGS = new Set([
+    "yt-button-view-model",
+    "yt-button-shape",
+    "ytd-button-renderer",
+  ]);
+  const ASK_INTERACTIVE_TAGS = new Set([
+    "button",
+    "a",
+    "yt-button-view-model",
+    "yt-button-shape",
+    "ytd-button-renderer",
+    "tp-yt-paper-button",
+  ]);
   const MUTATION_DEBOUNCE_MS = 100;
   const STUDIO_DARK_COLOR = "#ffffff";
   const STUDIO_LIGHT_COLOR = "#000000";
+
+  function getLowerAttr(el, name) {
+    if (!el || typeof el.getAttribute !== "function") {
+      return "";
+    }
+    const raw = el.getAttribute(name);
+    return typeof raw === "string" ? raw.trim().toLowerCase() : "";
+  }
+
+  function getElementTag(el) {
+    if (!el) {
+      return "";
+    }
+    return typeof el.localName === "string" && el.localName
+      ? el.localName.toLowerCase()
+      : String(el.tagName || "").toLowerCase();
+  }
+
+  function getNormalizedText(el) {
+    if (!el || typeof el.textContent !== "string") {
+      return "";
+    }
+    return el.textContent.replace(/\s+/g, " ").trim().toLowerCase();
+  }
+
+  function isProtectedSearchElement(el) {
+    if (!el || el.nodeType !== 1) {
+      return false;
+    }
+    const tag = getElementTag(el);
+    if (tag === "input" || tag === "textarea" || tag === "form") {
+      return true;
+    }
+    const id = el.id || "";
+    if (
+      id === "search-icon-legacy" ||
+      id === "search-clear-button" ||
+      id === "voice-search-button" ||
+      id === "search-form" ||
+      id === "search-input"
+    ) {
+      return true;
+    }
+    if (
+      el.classList &&
+      (el.classList.contains("ytSearchboxComponentSearchButton") ||
+        el.classList.contains("ytSearchboxComponentClearButton") ||
+        el.classList.contains("ytSearchboxComponentClearButtonWrapper") ||
+        el.classList.contains("ytSearchboxComponentInput") ||
+        el.classList.contains("ytSearchboxComponentSuggestionsContainer") ||
+        el.classList.contains("ytSearchboxComponentAiSuggestionsContainer"))
+    ) {
+      return true;
+    }
+    const aria = getLowerAttr(el, "aria-label");
+    const title = getLowerAttr(el, "title");
+    if (
+      aria === "search" ||
+      title === "search" ||
+      aria.includes("clear") ||
+      aria.includes("voice") ||
+      aria.includes("microphone")
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  function containsProtectedSearchElement(el) {
+    if (!el || typeof el.querySelector !== "function") {
+      return false;
+    }
+    if (el.querySelector(ASK_PROTECTED_DESCENDANT_SELECTOR)) {
+      return true;
+    }
+    if (typeof el.querySelectorAll === "function") {
+      for (const child of el.querySelectorAll("button, a, [aria-label]")) {
+        if (isProtectedSearchElement(child)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function isInsideSuggestions(el) {
+    return Boolean(
+      el &&
+        typeof el.closest === "function" &&
+        el.closest(ASK_SUGGESTIONS_SELECTOR),
+    );
+  }
+
+  function isExplicitAskYouTubeElement(el, allowShortAskLabel) {
+    const tag = getElementTag(el);
+    const isInteractive =
+      ASK_INTERACTIVE_TAGS.has(tag) || getLowerAttr(el, "role") === "button";
+    if (!isInteractive) {
+      return false;
+    }
+    const aria = getLowerAttr(el, "aria-label");
+    const title = getLowerAttr(el, "title");
+    const text = getNormalizedText(el);
+
+    if (
+      aria.includes("ask youtube") ||
+      title.includes("ask youtube") ||
+      text === "ask youtube"
+    ) {
+      return true;
+    }
+    if (!allowShortAskLabel) {
+      return false;
+    }
+    return (
+      aria === "ask" ||
+      aria.startsWith("ask ") ||
+      title === "ask" ||
+      title.startsWith("ask ") ||
+      text === "ask"
+    );
+  }
+
+  function isAskYouTubeSearchElement(el) {
+    if (!el || el.nodeType !== 1) {
+      return false;
+    }
+    if (isInsideSuggestions(el)) {
+      return false;
+    }
+    if (isProtectedSearchElement(el) || containsProtectedSearchElement(el)) {
+      return false;
+    }
+    if (isExplicitAskYouTubeElement(el, true)) {
+      return true;
+    }
+    const hasClientVe =
+      typeof el.hasAttribute === "function" && el.hasAttribute("client-ve-type");
+    const parent = el.parentElement;
+    if (hasClientVe && parent && parent.classList) {
+      if (parent.classList.contains("ytSearchboxComponentInputBox")) {
+        return true;
+      }
+      if (
+        parent.classList.contains("ytSearchboxComponentActions") &&
+        el.classList &&
+        el.classList.contains("ytSearchboxComponentActionsButton")
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function promoteAskYouTubeTarget(el, boundaryRoot) {
+    let target = el;
+    let cur = el.parentElement;
+    while (cur && cur !== boundaryRoot) {
+      const tag = getElementTag(cur);
+      if (!ASK_WRAPPER_TAGS.has(tag)) {
+        break;
+      }
+      if (isProtectedSearchElement(cur) || containsProtectedSearchElement(cur)) {
+        break;
+      }
+      target = cur;
+      cur = cur.parentElement;
+    }
+    return target;
+  }
+
+  function collectAskYouTubeTargets() {
+    const targets = new Set();
+
+    const searchRoots = document.querySelectorAll(ASK_SEARCH_ROOT_SELECTOR);
+    for (const rootEl of searchRoots) {
+      const candidates = rootEl.querySelectorAll("*");
+      for (const el of candidates) {
+        if (isAskYouTubeSearchElement(el)) {
+          targets.add(promoteAskYouTubeTarget(el, rootEl));
+        }
+      }
+    }
+
+    const centers = document.querySelectorAll(ASK_MASTHEAD_CENTER_SELECTOR);
+    for (const centerEl of centers) {
+      const candidates = centerEl.querySelectorAll(
+        'button, a, [role="button"], yt-button-view-model, yt-button-shape, ytd-button-renderer, tp-yt-paper-button',
+      );
+      for (const el of candidates) {
+        if (
+          typeof el.closest === "function" &&
+          (el.closest(ASK_SEARCH_ROOT_SELECTOR) ||
+            el.closest("#voice-search-button") ||
+            el.closest(ASK_SUGGESTIONS_SELECTOR))
+        ) {
+          continue;
+        }
+        if (isProtectedSearchElement(el) || containsProtectedSearchElement(el)) {
+          continue;
+        }
+        if (isExplicitAskYouTubeElement(el, false)) {
+          targets.add(promoteAskYouTubeTarget(el, centerEl));
+        }
+      }
+    }
+
+    return targets;
+  }
 
   function parseThemeAttribute(el) {
     if (!el || typeof el.getAttribute !== "function") {
@@ -336,6 +566,45 @@
 
       if (id === "studio-button") {
         this.syncStudioButton(hide);
+        return;
+      }
+
+      if (id === "hide-ask-youtube") {
+        this.syncAskYouTubeButton(hide);
+      }
+    }
+
+    syncAskYouTubeButton(hide) {
+      if (!hide) {
+        const hiddenNodes = document.querySelectorAll(
+          `[${HIDDEN_ASK_YOUTUBE_ATTR}="true"]`,
+        );
+        for (const node of hiddenNodes) {
+          if (node.style) {
+            const prevDisplay = node.getAttribute(PREV_DISPLAY_ATTR);
+            node.style.display = prevDisplay !== null ? prevDisplay : "";
+          }
+          node.removeAttribute(PREV_DISPLAY_ATTR);
+          node.removeAttribute(HIDDEN_ASK_YOUTUBE_ATTR);
+        }
+        return;
+      }
+
+      const targets = collectAskYouTubeTargets();
+      for (const node of targets) {
+        if (node.getAttribute(HIDDEN_ASK_YOUTUBE_ATTR) !== "true") {
+          const currentDisplay =
+            node.style && typeof node.style.display === "string"
+              ? node.style.display
+              : "";
+          if (currentDisplay) {
+            node.setAttribute(PREV_DISPLAY_ATTR, currentDisplay);
+          }
+          node.setAttribute(HIDDEN_ASK_YOUTUBE_ATTR, "true");
+        }
+        if (node.style) {
+          node.style.display = "none";
+        }
       }
     }
 

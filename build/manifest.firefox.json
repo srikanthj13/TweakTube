@@ -46,8 +46,8 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "tweaktube@tweaktube.app",
-      "strict_min_version": "140.0",
+      "id": "tweaktube-firefox@srikanthj13",
+      "strict_min_version": "142.0",
       "data_collection_permissions": {
         "required": [
           "none"

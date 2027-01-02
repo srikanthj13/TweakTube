@@ -119,6 +119,7 @@ class FakeElement {
     this.attributes = new Map();
     this.listeners = new Map();
     this.value = "";
+    this._textContent = null;
     this.selectionRange = null;
     this.rect = { left: 400, top: 8, width: 540, height: 40 };
     this.classList = new FakeClassList(this);
@@ -157,6 +158,16 @@ class FakeElement {
   }
   set className(val) {
     this.attributes.set("class", String(val));
+  }
+
+  get textContent() {
+    if (this._textContent !== null) {
+      return this._textContent;
+    }
+    return this.children.map((c) => c.textContent).join(" ");
+  }
+  set textContent(val) {
+    this._textContent = String(val);
   }
 
   setAttribute(name, value) {
@@ -294,12 +305,22 @@ class FakeElement {
   matchesSelectorPart(part) {
     let remaining = part.trim();
     if (!remaining) return false;
+    if (remaining === "*") return true;
 
-    const attrMatches = [];
-    remaining = remaining.replace(/\[([^=\]]+)="([^"]*)"\]/g, (_, name, val) => {
-      attrMatches.push([name, val]);
+    const notMatches = [];
+    remaining = remaining.replace(/:not\(([^)]+)\)/g, (_, inner) => {
+      notMatches.push(inner.trim());
       return "";
     });
+
+    const attrMatches = [];
+    remaining = remaining.replace(
+      /\[([^\]=~^$*]+)(?:([*^]?=)"([^"]*)"(?:\s+(i))?)?\]/g,
+      (_, name, op, val, flag) => {
+        attrMatches.push([name.trim(), op || null, val, flag === "i"]);
+        return "";
+      },
+    );
 
     const classMatches = [];
     remaining = remaining.replace(/\.([a-zA-Z0-9_-]+)/g, (_, cls) => {
@@ -313,7 +334,7 @@ class FakeElement {
       return "";
     });
 
-    if (remaining && this.localName !== remaining.toLowerCase()) {
+    if (remaining && remaining !== "*" && this.localName !== remaining.toLowerCase()) {
       return false;
     }
     if (idMatch !== null && this.id !== idMatch) {
@@ -322,23 +343,49 @@ class FakeElement {
     for (const cls of classMatches) {
       if (!this.classList.contains(cls)) return false;
     }
-    for (const [name, val] of attrMatches) {
-      if (this.getAttribute(name) !== val) return false;
+    for (const [name, op, val, caseInsensitive] of attrMatches) {
+      if (op === null) {
+        if (!this.hasAttribute(name)) return false;
+        continue;
+      }
+      const rawActual = this.getAttribute(name);
+      if (rawActual === null) return false;
+      const actual = caseInsensitive ? rawActual.toLowerCase() : rawActual;
+      const expected = caseInsensitive ? val.toLowerCase() : val;
+      if (op === "=" && actual !== expected) return false;
+      if (op === "*=" && !actual.includes(expected)) return false;
+      if (op === "^=" && !actual.startsWith(expected)) return false;
+    }
+    for (const inner of notMatches) {
+      if (this.matches(inner)) return false;
     }
     return true;
   }
 
   matchesChain(chain) {
-    const parts = chain.trim().split(/\s+/);
+    const tokens = [];
+    const normalized = chain.trim().replace(/\s*>\s*/g, " > ");
+    for (const tok of normalized.split(/\s+/).filter(Boolean)) {
+      tokens.push(tok);
+    }
     let current = this;
-    for (let i = parts.length - 1; i >= 0; i--) {
-      if (i === parts.length - 1) {
-        if (!current.matchesSelectorPart(parts[i])) return false;
+    let i = tokens.length - 1;
+    if (i < 0 || !current.matchesSelectorPart(tokens[i])) {
+      return false;
+    }
+    i -= 1;
+    while (i >= 0) {
+      if (tokens[i] === ">") {
+        i -= 1;
+        if (i < 0 || !current.parentElement || !current.parentElement.matchesSelectorPart(tokens[i])) {
+          return false;
+        }
+        current = current.parentElement;
       } else {
         let ancestor = current.parentElement;
         let matched = false;
         while (ancestor) {
-          if (ancestor.matchesSelectorPart(parts[i])) {
+          if (ancestor.matchesSelectorPart(tokens[i])) {
             current = ancestor;
             matched = true;
             break;
@@ -347,6 +394,7 @@ class FakeElement {
         }
         if (!matched) return false;
       }
+      i -= 1;
     }
     return true;
   }
@@ -463,9 +511,9 @@ class FakeDocument {
 
 test("dist/chrome and dist/firefox builds and manifests are valid", () => {
   const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
-  const releaseVersion = pkg.version.replace(/^(\d+\.\d+)\.0$/, "$1");
-  assert.equal(pkg.version, "1.2.2");
-  assert.equal(releaseVersion, "1.2.2");
+  const releaseVersion = pkg.version;
+  assert.equal(pkg.version, "1.3.0");
+  assert.equal(releaseVersion, "1.3.0");
   for (const target of ["chrome", "firefox"]) {
     const distDir = join(ROOT, "dist", target);
     const manifestPath = join(distDir, "manifest.json");
@@ -477,7 +525,7 @@ test("dist/chrome and dist/firefox builds and manifests are valid", () => {
 
     assert.equal(manifest.manifest_version, 3);
     assert.equal(manifest.name, "TweakTube");
-    assert.equal(manifest.version, "1.2.2");
+    assert.equal(manifest.version, "1.3.0");
     assert.equal(manifest.version, pkg.version);
     assert.deepEqual(manifest.permissions, ["tabs", "activeTab", "storage"]);
 
@@ -492,7 +540,7 @@ test("dist/chrome and dist/firefox builds and manifests are valid", () => {
       assert.ok(manifest.browser_specific_settings.gecko.id);
       assert.equal(
         manifest.browser_specific_settings.gecko.strict_min_version,
-        "140.0",
+        "142.0",
       );
       assert.deepEqual(
         manifest.browser_specific_settings.gecko.data_collection_permissions,
@@ -559,7 +607,14 @@ test("dist/chrome and dist/firefox builds and manifests are valid", () => {
     } else {
       assert.ok(Array.isArray(zippedManifest.background.scripts));
       assert.equal(zippedManifest.background.service_worker, undefined);
-      assert.equal(zippedManifest.browser_specific_settings.gecko.id, "tweaktube@tweaktube.app");
+      assert.equal(
+        zippedManifest.browser_specific_settings.gecko.id,
+        "tweaktube-firefox@srikanthj13",
+      );
+      assert.equal(
+        zippedManifest.browser_specific_settings.gecko.strict_min_version,
+        "142.0",
+      );
       assert.deepEqual(
         zippedManifest.browser_specific_settings.gecko.data_collection_permissions,
         { required: ["none"] },
@@ -568,11 +623,11 @@ test("dist/chrome and dist/firefox builds and manifests are valid", () => {
   }
 });
 
-test("all 100 UI rules, branding, and Immersive Search match popup.html with unique IDs", () => {
+test("all 101 UI rules, branding, and Immersive Search match popup.html with unique IDs", () => {
   const config = loadConfig();
-  assert.equal(config.ELEMENT_RULES.length, 100);
+  assert.equal(config.ELEMENT_RULES.length, 101);
   const ruleIds = [...config.ELEMENT_RULES].map((r) => r.id);
-  assert.equal(new Set(ruleIds).size, 100);
+  assert.equal(new Set(ruleIds).size, 101);
 
   const popupHtml = readFileSync(join(ROOT, "src/popup/popup.html"), "utf8");
   const errorHtml = readFileSync(join(ROOT, "src/popup/error.html"), "utf8");
@@ -591,7 +646,7 @@ test("all 100 UI rules, branding, and Immersive Search match popup.html with uni
   }
   assert.deepEqual(duplicates, [], `Duplicate IDs found: ${duplicates.join(", ")}`);
 
-  // Every config setting ID (100 TubeMod + premium-branding + immersive-search = 102) has a checkbox & label
+  // Every config setting ID (100 TubeMod + hide-ask-youtube + premium-branding + immersive-search = 103) has a checkbox & label
   const checkboxIds = [
     ...popupHtml.matchAll(/<input\s+type="checkbox"\s+id="([^"]+)"/g),
   ].map((m) => m[1]);
@@ -599,10 +654,11 @@ test("all 100 UI rules, branding, and Immersive Search match popup.html with uni
     ...popupHtml.matchAll(/<label\s+class="setting-label"\s+for="([^"]+)"/g),
   ].map((m) => m[1]);
 
-  assert.equal(checkboxIds.length, 102);
+  assert.equal(checkboxIds.length, 103);
   assert.ok(checkboxIds.includes("youtube-music"));
   assert.ok(checkboxIds.includes("premium-branding"));
   assert.ok(checkboxIds.includes("immersive-search"));
+  assert.ok(checkboxIds.includes("hide-ask-youtube"));
   assert.deepEqual(new Set(checkboxIds), new Set(config.ALL_SETTING_IDS));
   assert.deepEqual(new Set(labelFors), new Set(config.ALL_SETTING_IDS));
 
@@ -612,7 +668,7 @@ test("all 100 UI rules, branding, and Immersive Search match popup.html with uni
       /<input\s+type="checkbox"\s+id="([^"]+)"\s+name="([^"]+)"\s+aria-describedby="([^"]+)"/g,
     ),
   ];
-  assert.equal(describedInputs.length, 102);
+  assert.equal(describedInputs.length, 103);
   const descMap = new Map(
     [
       ...popupHtml.matchAll(
@@ -629,7 +685,7 @@ test("all 100 UI rules, branding, and Immersive Search match popup.html with uni
     seenDescs.add(desc);
   }
 
-  // Immersive Search toggle resides in the Header category with the required description
+  // Immersive Search and Hide Ask YouTube toggles reside in Top Bar with exact labels/descriptions
   const headerSectionMatch = popupHtml.match(
     /<div class="section-body" id="section-header" hidden>([\s\S]*?)<\/div>\s*<\/section>/,
   );
@@ -640,6 +696,22 @@ test("all 100 UI rules, branding, and Immersive Search match popup.html with uni
       "Open YouTube search in a focused, blurred fullscreen experience.",
     ),
   );
+  assert.ok(headerSectionMatch[1].includes('id="hide-ask-youtube"'));
+  assert.ok(headerSectionMatch[1].includes(">Hide Ask YouTube</label>"));
+  assert.ok(
+    headerSectionMatch[1].includes(
+      "Removes the Ask YouTube button from YouTube's search interface while keeping the normal search bar and search functionality intact.",
+    ),
+  );
+
+  // Immersive Search stylesheet hides both legacy and updated AI suggestion containers while active
+  const css = readFileSync(join(ROOT, "src/styles/immersive-search.css"), "utf8");
+  assert.ok(css.includes(".ytSearchboxComponentSuggestionsContainer"));
+  assert.ok(css.includes(".ytSearchboxComponentAiSuggestionsContainer"));
+  assert.ok(css.includes('yt-searchbox [role="listbox"]'));
+  assert.ok(css.includes('ytd-searchbox [role="listbox"]'));
+  assert.ok(css.includes(".sbdd_a"));
+  assert.ok(css.includes("#search-results.ytd-searchbox"));
 
   // No predecessor branding leaks in user-facing popup
   assert.equal(/tubemod/i.test(popupHtml), false);
@@ -656,21 +728,24 @@ test("storage persistence, legacy array import/migration, validation, and reset"
   runScript(ctx, "src/shared/storage.js");
   const { storage } = ctx.TweakTube;
 
-  // Initial load creates all 102 defaults
+  // Initial load creates all 103 defaults
   const initial = await storage.loadSettings();
-  assert.equal(Object.keys(initial).length, 102);
+  assert.equal(Object.keys(initial).length, 103);
   assert.equal(initial["premium-branding"], false);
   assert.equal(initial["immersive-search"], false);
+  assert.equal(initial["hide-ask-youtube"], false);
   assert.equal(initial["youtube-music"], false);
 
   // Persist updates across simulated reload
   await storage.updateSetting("premium-branding", true);
   await storage.updateSetting("immersive-search", true);
+  await storage.updateSetting("hide-ask-youtube", true);
   await storage.updateSetting("home-shorts", true);
 
   const reloaded = await storage.loadSettings();
   assert.equal(reloaded["premium-branding"], true);
   assert.equal(reloaded["immersive-search"], true);
+  assert.equal(reloaded["hide-ask-youtube"], true);
   assert.equal(reloaded["home-shorts"], true);
   assert.equal(reloaded["logo"], false);
 
@@ -681,6 +756,7 @@ test("storage persistence, legacy array import/migration, validation, and reset"
   );
   assert.equal(importedFromTweakTube["premium-branding"], true);
   assert.equal(importedFromTweakTube["immersive-search"], true);
+  assert.equal(importedFromTweakTube["hide-ask-youtube"], true);
   assert.equal(importedFromTweakTube["home-shorts"], true);
 
   // Import legacy TubeMod export JSON
@@ -707,6 +783,7 @@ test("storage persistence, legacy array import/migration, validation, and reset"
   const afterReset = await storage.resetSettings();
   assert.equal(afterReset["premium-branding"], false);
   assert.equal(afterReset["immersive-search"], false);
+  assert.equal(afterReset["hide-ask-youtube"], false);
   assert.equal(afterReset["home-shorts"], false);
   assert.equal("elements" in chromeMock.store, false);
   assert.equal("tubemod_elements" in chromeMock.store, false);
@@ -910,11 +987,12 @@ test("TweakTubeController integrates branding precedence, Immersive Search, SPA 
   };
 
   const chromeMock = createChromeStorageMock({
-    tweaktube_version: "1.2.2",
+    tweaktube_version: "1.3.0",
     tweaktube_settings: {
       "premium-branding": true,
       logo: false,
       "immersive-search": true,
+      "hide-ask-youtube": false,
       "search-bar": false,
     },
   });
@@ -1639,5 +1717,580 @@ test("YouTube Studio icon adapts dynamically to YouTube dark/light themes and SP
   customizer.syncStudioButton(false);
   assert.equal(fakeDoc.getElementById("studio-button-tweaktube"), null);
   assert.equal(themeObservers[0].disconnected, true);
+});
+
+test("Immersive Search works with legacy ytd-searchbox interface", async () => {
+  const fakeDoc = new FakeDocument();
+  const submitted = [];
+
+  const searchbox = fakeDoc.createElement("ytd-searchbox");
+  searchbox.id = "search";
+  searchbox.rect = { left: 360, top: 8, width: 560, height: 40 };
+  const form = fakeDoc.createElement("form");
+  form.id = "search-form";
+  form.setAttribute("action", "/results");
+
+  const input = fakeDoc.createElement("input");
+  input.id = "search";
+  input.setAttribute("name", "search_query");
+  input.setAttribute("type", "text");
+  input.setAttribute("placeholder", "Search");
+  input.value = "legacy query";
+  input.form = form;
+
+  const clearWrap = fakeDoc.createElement("div");
+  clearWrap.id = "search-clear-button";
+  const clearBtn = fakeDoc.createElement("button");
+  clearBtn.setAttribute("type", "button");
+  clearBtn.setAttribute("aria-label", "Clear search query");
+  clearBtn.addEventListener("click", () => {
+    input.value = "";
+  });
+  clearWrap.appendChild(clearBtn);
+
+  const searchIconBtn = fakeDoc.createElement("button");
+  searchIconBtn.id = "search-icon-legacy";
+  searchIconBtn.setAttribute("type", "submit");
+  searchIconBtn.setAttribute("aria-label", "Search");
+
+  form.requestSubmit = (btn) => submitted.push({ value: input.value, btn });
+  form.appendChild(input);
+  form.appendChild(clearWrap);
+  form.appendChild(searchIconBtn);
+  searchbox.appendChild(form);
+  fakeDoc.body.appendChild(searchbox);
+
+  const context = createBrowserContext({
+    document: fakeDoc,
+    window: {
+      location: { href: "https://www.youtube.com/", origin: "https://www.youtube.com" },
+      matchMedia: () => ({ matches: true }),
+      addEventListener() {},
+      removeEventListener() {},
+    },
+  });
+
+  runScript(context, "src/content/immersive-search.js");
+  const { immersiveSearch } = context.TweakTube;
+  immersiveSearch.setEnabled(true);
+
+  // Opens and preserves existing query
+  fakeDoc.dispatchEvent({ type: "click", target: input });
+  assert.equal(immersiveSearch.isOpen(), true);
+  let overlay = fakeDoc.getElementById("tweaktube-immersive-search");
+  assert.equal(overlay.querySelector("input.tt-is-input").value, "legacy query");
+
+  // Enter submits through legacy #search-icon-legacy
+  overlay.querySelector("form.tt-is-form").dispatchEvent({ type: "submit" });
+  assert.equal(immersiveSearch.isOpen(), false);
+  assert.equal(submitted.length, 1);
+  assert.equal(submitted[0].value, "legacy query");
+  assert.equal(submitted[0].btn, searchIconBtn);
+
+  // Native clear-X clears query and opens empty
+  input.value = "old text";
+  fakeDoc.dispatchEvent({ type: "pointerdown", target: clearBtn });
+  fakeDoc.dispatchEvent({ type: "click", target: clearBtn });
+  clearBtn.dispatchEvent({ type: "click", target: clearBtn });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(immersiveSearch.isOpen(), true);
+  overlay = fakeDoc.getElementById("tweaktube-immersive-search");
+  assert.equal(input.value, "");
+  assert.equal(overlay.querySelector("input.tt-is-input").value, "");
+
+  // Clicking outside backdrop closes
+  const backdrop = overlay.querySelector(".tt-is-backdrop");
+  backdrop.dispatchEvent({ type: "pointerdown", target: backdrop });
+  backdrop.dispatchEvent({ type: "click", target: backdrop });
+  assert.equal(immersiveSearch.isOpen(), false);
+
+  immersiveSearch.setEnabled(false);
+});
+
+test("Immersive Search works with new YouTube 'Search or ask a question' interface, sibling submit button, textarea, and Ask guard", async () => {
+  const fakeDoc = new FakeDocument();
+  const submitted = [];
+  const navigatedUrls = [];
+
+  const masthead = fakeDoc.createElement("ytd-masthead");
+  const center = fakeDoc.createElement("div");
+  center.id = "center";
+
+  // New yt-searchbox with zero rect on host (falls back to .ytSearchboxComponentInputBox rect)
+  const searchbox = fakeDoc.createElement("yt-searchbox");
+  searchbox.rect = { left: 0, top: 0, width: 0, height: 0 };
+
+  const inputBox = fakeDoc.createElement("div");
+  inputBox.className = "ytSearchboxComponentInputBox";
+  inputBox.rect = { left: 380, top: 10, width: 580, height: 42 };
+
+  const form = fakeDoc.createElement("form");
+  form.className = "ytSearchboxComponentSearchForm";
+  form.setAttribute("action", "/results");
+
+  const input = fakeDoc.createElement("input");
+  input.className = "ytSearchboxComponentInput";
+  input.setAttribute("name", "search_query");
+  input.setAttribute("type", "text");
+  input.setAttribute("placeholder", "Search or ask a question");
+  input.setAttribute("aria-label", "Search or ask a question");
+  input.value = "new ui query";
+  input.form = form;
+
+  const askInBox = fakeDoc.createElement("button");
+  askInBox.setAttribute("type", "button");
+  askInBox.setAttribute("client-ve-type", "99999");
+  askInBox.setAttribute("aria-label", "Ask YouTube");
+  askInBox.textContent = "Ask YouTube";
+  const askIcon = fakeDoc.createElement("span");
+  askInBox.appendChild(askIcon);
+
+  const clearWrap = fakeDoc.createElement("div");
+  clearWrap.className = "ytSearchboxComponentClearButtonWrapper";
+  const clearBtn = fakeDoc.createElement("button");
+  clearBtn.setAttribute("type", "button");
+  clearBtn.className = "ytSearchboxComponentClearButton";
+  clearBtn.setAttribute("aria-label", "Clear search query");
+  clearBtn.addEventListener("click", () => {
+    input.value = "";
+  });
+  clearWrap.appendChild(clearBtn);
+
+  // Sibling search submit button OUTSIDE <form> (type="button")
+  const searchBtn = fakeDoc.createElement("button");
+  searchBtn.setAttribute("type", "button");
+  searchBtn.className = "ytSearchboxComponentSearchButton";
+  searchBtn.setAttribute("aria-label", "Search");
+  searchBtn.click = () => submitted.push({ via: "search-button-click", value: input.value });
+
+  const aiSuggestions = fakeDoc.createElement("div");
+  aiSuggestions.className = "ytSearchboxComponentAiSuggestionsContainer";
+
+  form.appendChild(input);
+  inputBox.appendChild(form);
+  inputBox.appendChild(askInBox);
+  inputBox.appendChild(clearWrap);
+  searchbox.appendChild(inputBox);
+  searchbox.appendChild(searchBtn);
+  searchbox.appendChild(aiSuggestions);
+  center.appendChild(searchbox);
+  masthead.appendChild(center);
+  fakeDoc.body.appendChild(masthead);
+
+  const context = createBrowserContext({
+    document: fakeDoc,
+    window: {
+      location: {
+        href: "https://www.youtube.com/",
+        origin: "https://www.youtube.com",
+        assign: (url) => navigatedUrls.push(url),
+      },
+      matchMedia: () => ({ matches: true }),
+      addEventListener() {},
+      removeEventListener() {},
+    },
+  });
+
+  runScript(context, "src/content/immersive-search.js");
+  const { immersiveSearch } = context.TweakTube;
+  immersiveSearch.setEnabled(true);
+
+  // Clicking Ask YouTube (or its icon child) must NOT open Immersive Search even if focusin fires
+  fakeDoc.dispatchEvent({ type: "pointerdown", target: askIcon });
+  fakeDoc.dispatchEvent({ type: "click", target: askIcon });
+  fakeDoc.dispatchEvent({ type: "focusin", target: input });
+  assert.equal(immersiveSearch.isOpen(), false);
+
+  // Clicking non-interactive padding inside .ytSearchboxComponentInputBox opens Immersive Search
+  fakeDoc.dispatchEvent({ type: "click", target: inputBox });
+  assert.equal(immersiveSearch.isOpen(), true);
+  let overlay = fakeDoc.getElementById("tweaktube-immersive-search");
+  assert.equal(overlay.querySelector("input.tt-is-input").value, "new ui query");
+  assert.equal(input.getAttribute("placeholder"), "Search or ask a question");
+  assert.ok(overlay.querySelector(".tt-is-surface").style.getPropertyValue("--tt-is-dx"));
+
+  // Submitting clicks the sibling search button outside <form> once
+  overlay.querySelector("form.tt-is-form").dispatchEvent({ type: "submit" });
+  assert.equal(immersiveSearch.isOpen(), false);
+  assert.deepEqual(submitted, [{ via: "search-button-click", value: "new ui query" }]);
+
+  // Placeholder remains unchanged
+  assert.equal(input.getAttribute("placeholder"), "Search or ask a question");
+
+  // Guard: if a form contains ONLY an Ask YouTube type="submit" button, never submit it!
+  searchBtn.remove();
+  let askSubmitted = 0;
+  const unsafeAskSubmit = fakeDoc.createElement("button");
+  unsafeAskSubmit.setAttribute("type", "submit");
+  unsafeAskSubmit.setAttribute("aria-label", "Ask YouTube");
+  unsafeAskSubmit.click = () => {
+    askSubmitted += 1;
+  };
+  form.requestSubmit = () => {
+    askSubmitted += 1;
+  };
+  form.appendChild(unsafeAskSubmit);
+  fakeDoc.dispatchEvent({ type: "click", target: input });
+  overlay = fakeDoc.getElementById("tweaktube-immersive-search");
+  overlay.querySelector("input.tt-is-input").value = "safe query";
+  overlay.querySelector("form.tt-is-form").dispatchEvent({ type: "submit" });
+  assert.equal(askSubmitted, 0);
+  assert.deepEqual(navigatedUrls, [
+    "https://www.youtube.com/results?search_query=safe%20query",
+  ]);
+
+  // Textarea search input variant works cleanly
+  const textArea = fakeDoc.createElement("textarea");
+  textArea.className = "ytSearchboxComponentInput";
+  textArea.setAttribute("name", "search_query");
+  textArea.setAttribute("placeholder", "Search or ask a question");
+  textArea.value = "multiline query";
+  form.appendChild(textArea);
+  input.remove();
+  unsafeAskSubmit.remove();
+  fakeDoc.dispatchEvent({ type: "click", target: textArea });
+  assert.equal(immersiveSearch.isOpen(), true);
+  overlay = fakeDoc.getElementById("tweaktube-immersive-search");
+  assert.equal(overlay.querySelector("input.tt-is-input").value, "multiline query");
+  overlay.querySelector("input.tt-is-input").value = "updated textarea";
+  overlay.querySelector("input.tt-is-input").dispatchEvent({ type: "keydown", key: "Escape" });
+  assert.equal(textArea.value, "updated textarea");
+
+  immersiveSearch.setEnabled(false);
+});
+
+test("Immersive Search suppresses SPA navigation reopen and handles dynamic DOM replacement", async () => {
+  const fakeDoc = new FakeDocument();
+  const submitted = [];
+
+  function mountSearchbox(initialValue, label) {
+    const sb = fakeDoc.createElement("yt-searchbox");
+    const box = fakeDoc.createElement("div");
+    box.className = "ytSearchboxComponentInputBox";
+    const frm = fakeDoc.createElement("form");
+    frm.setAttribute("action", "/results");
+    const inp = fakeDoc.createElement("input");
+    inp.className = "ytSearchboxComponentInput";
+    inp.setAttribute("name", "search_query");
+    inp.setAttribute("placeholder", "Search or ask a question");
+    inp.value = initialValue;
+    inp.form = frm;
+    const btn = fakeDoc.createElement("button");
+    btn.setAttribute("type", "button");
+    btn.className = "ytSearchboxComponentSearchButton";
+    btn.setAttribute("aria-label", "Search");
+    btn.click = () => submitted.push({ label, value: inp.value });
+    frm.appendChild(inp);
+    box.appendChild(frm);
+    sb.appendChild(box);
+    sb.appendChild(btn);
+    fakeDoc.body.appendChild(sb);
+    return { sb, inp, btn };
+  }
+
+  let current = mountSearchbox("initial", "v1");
+
+  const context = createBrowserContext({
+    document: fakeDoc,
+    window: {
+      location: { href: "https://www.youtube.com/", origin: "https://www.youtube.com" },
+      matchMedia: () => ({ matches: true }),
+      addEventListener() {},
+      removeEventListener() {},
+    },
+  });
+
+  runScript(context, "src/content/immersive-search.js");
+  const { immersiveSearch } = context.TweakTube;
+  immersiveSearch.setEnabled(true);
+
+  // 1. Non-search SPA navigation must not reopen on programmatic focusin
+  fakeDoc.dispatchEvent({ type: "yt-navigate-start" });
+  fakeDoc.dispatchEvent({ type: "focusin", target: current.inp });
+  assert.equal(immersiveSearch.isOpen(), false);
+  fakeDoc.dispatchEvent({ type: "yt-navigate-finish" });
+  fakeDoc.dispatchEvent({ type: "focusin", target: current.inp });
+  assert.equal(immersiveSearch.isOpen(), false);
+
+  // Intentional click immediately unlocks and opens
+  fakeDoc.dispatchEvent({ type: "click", target: current.inp });
+  assert.equal(immersiveSearch.isOpen(), true);
+
+  // 2. Dynamic DOM replacement while overlay is open -> submit uses NEW live input & button
+  const overlay = fakeDoc.getElementById("tweaktube-immersive-search");
+  overlay.querySelector("input.tt-is-input").value = "replaced dom search";
+  current.sb.remove();
+  current = mountSearchbox("", "v2");
+  overlay.querySelector("form.tt-is-form").dispatchEvent({ type: "submit" });
+  assert.equal(immersiveSearch.isOpen(), false);
+  assert.equal(current.inp.value, "replaced dom search");
+  assert.deepEqual(submitted, [{ label: "v2", value: "replaced dom search" }]);
+
+  // 3. Dynamic DOM replacement while open -> Escape restores focus & draft to NEW live input
+  fakeDoc.dispatchEvent({ type: "click", target: current.inp });
+  const overlay2 = fakeDoc.getElementById("tweaktube-immersive-search");
+  overlay2.querySelector("input.tt-is-input").value = "draft after swap";
+  current.sb.remove();
+  current = mountSearchbox("", "v3");
+  overlay2.querySelector("input.tt-is-input").dispatchEvent({ type: "keydown", key: "Escape" });
+  assert.equal(immersiveSearch.isOpen(), false);
+  assert.equal(current.inp.value, "draft after swap");
+  assert.equal(fakeDoc.activeElement, current.inp);
+
+  immersiveSearch.setEnabled(false);
+});
+
+test("Hide Ask YouTube hides only Ask YouTube buttons, preserves normal controls, handles dynamic replacement, and restores live", () => {
+  const fakeDoc = new FakeDocument();
+  const observers = [];
+  class FakeMutationObserver {
+    constructor(cb) {
+      this.cb = cb;
+      this.disconnected = false;
+      observers.push(this);
+    }
+    observe() {
+      this.disconnected = false;
+    }
+    disconnect() {
+      this.disconnected = true;
+    }
+  }
+
+  const masthead = fakeDoc.createElement("ytd-masthead");
+  const center = fakeDoc.createElement("div");
+  center.id = "center";
+
+  const searchbox = fakeDoc.createElement("yt-searchbox");
+  const inputBox = fakeDoc.createElement("div");
+  inputBox.className = "ytSearchboxComponentInputBox";
+
+  const form = fakeDoc.createElement("form");
+  form.setAttribute("action", "/results");
+  const input = fakeDoc.createElement("input");
+  input.className = "ytSearchboxComponentInput";
+  input.setAttribute("name", "search_query");
+  input.setAttribute("placeholder", "Search or ask a question");
+  form.appendChild(input);
+
+  // Variant 1: wrapper + aria-label Ask YouTube inside inputBox with pre-existing inline display
+  const askWrapper = fakeDoc.createElement("yt-button-view-model");
+  askWrapper.style.display = "inline-flex";
+  const askBtn1 = fakeDoc.createElement("button");
+  askBtn1.setAttribute("aria-label", "Ask YouTube");
+  askBtn1.textContent = "Ask YouTube";
+  askWrapper.appendChild(askBtn1);
+
+  // Variant 2: direct child with client-ve-type inside inputBox (icon-only Ask button)
+  const askClientVe = fakeDoc.createElement("div");
+  askClientVe.setAttribute("client-ve-type", "12345");
+  const askIconOnly = fakeDoc.createElement("button");
+  askClientVe.appendChild(askIconOnly);
+
+  // Protected clear button wrapper carrying client-ve-type must NEVER be hidden
+  const clearWrap = fakeDoc.createElement("div");
+  clearWrap.className = "ytSearchboxComponentClearButtonWrapper";
+  clearWrap.setAttribute("client-ve-type", "77777");
+  const clearBtn = fakeDoc.createElement("button");
+  clearBtn.className = "ytSearchboxComponentClearButton";
+  clearBtn.setAttribute("aria-label", "Clear search query");
+  clearWrap.appendChild(clearBtn);
+
+  // Variant 3: actions button with client-ve-type inside .ytSearchboxComponentActions
+  const actions = fakeDoc.createElement("div");
+  actions.className = "ytSearchboxComponentActions";
+  const askActionBtn = fakeDoc.createElement("button");
+  askActionBtn.className = "ytSearchboxComponentActionsButton";
+  askActionBtn.setAttribute("client-ve-type", "54321");
+  actions.appendChild(askActionBtn);
+
+  const searchBtn = fakeDoc.createElement("button");
+  searchBtn.className = "ytSearchboxComponentSearchButton";
+  searchBtn.setAttribute("aria-label", "Search");
+  actions.appendChild(searchBtn);
+
+  const suggestions = fakeDoc.createElement("div");
+  suggestions.className = "ytSearchboxComponentSuggestionsContainer";
+  const suggestionBtn = fakeDoc.createElement("button");
+  suggestionBtn.textContent = "Ask YouTube";
+  suggestions.appendChild(suggestionBtn);
+
+  const voiceBtn = fakeDoc.createElement("div");
+  voiceBtn.id = "voice-search-button";
+
+  // Variant 4: sibling Ask YouTube button inside ytd-masthead #center
+  const siblingAskWrap = fakeDoc.createElement("yt-button-shape");
+  const siblingAskBtn = fakeDoc.createElement("button");
+  siblingAskBtn.setAttribute("aria-label", "Ask YouTube");
+  siblingAskWrap.appendChild(siblingAskBtn);
+
+  inputBox.appendChild(form);
+  inputBox.appendChild(askWrapper);
+  inputBox.appendChild(askClientVe);
+  inputBox.appendChild(clearWrap);
+  searchbox.appendChild(inputBox);
+  searchbox.appendChild(actions);
+  searchbox.appendChild(suggestions);
+  center.appendChild(searchbox);
+  center.appendChild(voiceBtn);
+  center.appendChild(siblingAskWrap);
+  masthead.appendChild(center);
+  fakeDoc.body.appendChild(masthead);
+
+  const context = createBrowserContext({
+    document: fakeDoc,
+    window: { location: { href: "https://www.youtube.com/" } },
+    MutationObserver: FakeMutationObserver,
+  });
+
+  runScript(context, "src/shared/config.js");
+  runScript(context, "src/content/ui-customizer.js");
+  const customizer = new context.TweakTube.UICustomizer();
+
+  // Enable Hide Ask YouTube
+  customizer.setRule("hide-ask-youtube", true);
+  assert.equal(askWrapper.style.display, "none");
+  assert.equal(askClientVe.style.display, "none");
+  assert.equal(askActionBtn.style.display, "none");
+  assert.equal(siblingAskWrap.style.display, "none");
+
+  // Normal search controls, placeholder, mic, clear-X, and suggestions stay untouched
+  assert.equal(input.style.display || "", "");
+  assert.equal(input.getAttribute("placeholder"), "Search or ask a question");
+  assert.equal(form.style.display || "", "");
+  assert.equal(searchBtn.style.display || "", "");
+  assert.equal(clearWrap.style.display || "", "");
+  assert.equal(clearBtn.style.display || "", "");
+  assert.equal(voiceBtn.style.display || "", "");
+  assert.equal(suggestions.style.display || "", "");
+  assert.equal(suggestionBtn.style.display || "", "");
+
+  // Dynamically inserted Ask YouTube button is hidden when observer triggers active rules
+  const dynamicAsk = fakeDoc.createElement("button");
+  dynamicAsk.setAttribute("aria-label", "Ask YouTube");
+  inputBox.appendChild(dynamicAsk);
+  assert.ok(observers.length >= 1);
+  customizer.applyActiveRules();
+  assert.equal(dynamicAsk.style.display, "none");
+
+  // Disable restores every Ask YouTube button (including original inline display) without reload
+  customizer.setRule("hide-ask-youtube", false);
+  assert.equal(askWrapper.style.display, "inline-flex");
+  assert.equal(askClientVe.style.display, "");
+  assert.equal(askActionBtn.style.display, "");
+  assert.equal(siblingAskWrap.style.display, "");
+  assert.equal(dynamicAsk.style.display, "");
+  assert.equal(askWrapper.getAttribute("data-tweaktube-hidden-ask-youtube"), null);
+  assert.equal(customizer.observer, null);
+});
+
+test("Immersive Search and Hide Ask YouTube operate independently and simultaneously via TweakTubeController", async () => {
+  const fakeDoc = new FakeDocument();
+  const masthead = fakeDoc.createElement("ytd-masthead");
+  const searchbox = fakeDoc.createElement("yt-searchbox");
+  const inputBox = fakeDoc.createElement("div");
+  inputBox.className = "ytSearchboxComponentInputBox";
+  const form = fakeDoc.createElement("form");
+  form.setAttribute("action", "/results");
+  const input = fakeDoc.createElement("input");
+  input.className = "ytSearchboxComponentInput";
+  input.setAttribute("name", "search_query");
+  input.setAttribute("placeholder", "Search or ask a question");
+  input.value = "dual feature test";
+  input.form = form;
+  form.appendChild(input);
+
+  const askBtn = fakeDoc.createElement("button");
+  askBtn.setAttribute("type", "button");
+  askBtn.setAttribute("aria-label", "Ask YouTube");
+  askBtn.textContent = "Ask YouTube";
+
+  const searchBtn = fakeDoc.createElement("button");
+  searchBtn.setAttribute("type", "button");
+  searchBtn.className = "ytSearchboxComponentSearchButton";
+  searchBtn.setAttribute("aria-label", "Search");
+  const submitted = [];
+  searchBtn.click = () => submitted.push(input.value);
+
+  inputBox.appendChild(form);
+  inputBox.appendChild(askBtn);
+  searchbox.appendChild(inputBox);
+  searchbox.appendChild(searchBtn);
+  masthead.appendChild(searchbox);
+  fakeDoc.body.appendChild(masthead);
+
+  fakeDoc.evaluate = (xpath) => {
+    const nodes =
+      xpath === "//ytd-searchbox[@id='search'] | //yt-searchbox"
+        ? fakeDoc.querySelectorAll("yt-searchbox")
+        : [];
+    return { snapshotLength: nodes.length, snapshotItem: (i) => nodes[i] };
+  };
+
+  const chromeMock = createChromeStorageMock({
+    tweaktube_version: "1.3.0",
+    tweaktube_settings: {
+      "immersive-search": false,
+      "hide-ask-youtube": true,
+      "search-bar": false,
+    },
+  });
+  let onMessageCb = null;
+  chromeMock.runtime.onMessage = { addListener: (cb) => (onMessageCb = cb) };
+  chromeMock.storage.onChanged = { addListener: () => {} };
+
+  class FakeMutationObserver {
+    observe() {}
+    disconnect() {}
+  }
+
+  const context = createBrowserContext({
+    chrome: chromeMock,
+    document: fakeDoc,
+    window: {
+      location: { href: "https://www.youtube.com/", origin: "https://www.youtube.com" },
+      matchMedia: () => ({ matches: true }),
+      addEventListener() {},
+      removeEventListener() {},
+    },
+    MutationObserver: FakeMutationObserver,
+  });
+
+  runScript(context, "src/shared/config.js");
+  runScript(context, "src/shared/storage.js");
+  runScript(context, "src/content/premium-branding.js");
+  runScript(context, "src/content/immersive-search.js");
+  runScript(context, "src/content/ui-customizer.js");
+  runScript(context, "src/content/main.js");
+
+  await new Promise((r) => setTimeout(r, 0));
+
+  // 1. Hide Ask YouTube ON, Immersive Search OFF
+  assert.equal(askBtn.style.display, "none");
+  assert.equal(context.TweakTube.immersiveSearch.isEnabled(), false);
+  fakeDoc.dispatchEvent({ type: "click", target: input });
+  assert.equal(context.TweakTube.immersiveSearch.isOpen(), false);
+
+  // 2. Both ON simultaneously
+  onMessageCb({ type: "tweaktube:toggle", id: "immersive-search", checked: true }, null, () => {});
+  assert.equal(askBtn.style.display, "none");
+  assert.equal(context.TweakTube.immersiveSearch.isEnabled(), true);
+  fakeDoc.dispatchEvent({ type: "click", target: input });
+  assert.equal(context.TweakTube.immersiveSearch.isOpen(), true);
+  const overlay = fakeDoc.getElementById("tweaktube-immersive-search");
+  assert.equal(overlay.querySelector("input.tt-is-input").value, "dual feature test");
+
+  // 3. Turning Hide Ask YouTube OFF restores button live without closing Immersive Search
+  onMessageCb({ type: "tweaktube:toggle", id: "hide-ask-youtube", checked: false }, null, () => {});
+  assert.equal(askBtn.style.display, "");
+  assert.equal(context.TweakTube.immersiveSearch.isOpen(), true);
+
+  // Submitting still works cleanly
+  overlay.querySelector("form.tt-is-form").dispatchEvent({ type: "submit" });
+  assert.equal(context.TweakTube.immersiveSearch.isOpen(), false);
+  assert.deepEqual(submitted, ["dual feature test"]);
+  assert.equal(input.getAttribute("placeholder"), "Search or ask a question");
+
+  context.TweakTube.immersiveSearch.setEnabled(false);
 });
 
